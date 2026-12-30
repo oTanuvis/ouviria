@@ -5,7 +5,7 @@
 - [ ] Início, catálogo e detalhes do livro
 - [ ] Player fixo (capítulos, velocidade, timer, marcadores, progresso entre aparelhos)
 - [ ] Minha biblioteca e perfil
-- [ ] Painel /admin (visão geral, livros, cadastros, usuários, comentários)
+- [ ] Painel /admin (visão geral, livros, cadastros, usuários, comentários) — em verificação
 - [ ] Testes no navegador
 
 ## Correções de segurança selecionadas
@@ -13,3 +13,8 @@
 - [x] Restringir leitura de perfis ao próprio usuário e administradores.
 - [x] Restringir fotos de perfil ao dono e liberar publicamente apenas capas/amostras de livros publicados.
 - [x] Verificar acesso e atualizar os dois problemas selecionados no relatório.
+
+## Painel administrador
+
+- [x] Ações protegidas e gestão de conteúdo.
+- [ ] Testes de permissões e ações no navegador.

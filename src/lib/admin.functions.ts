@@ -1,0 +1,52 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { adminListSchema, adminActionSchema } from "./admin-schema";
+import { verifyAdmin, checked, performAdminAction } from "./admin.server";
+const statsSchema = z.object({ users: z.number(), books: z.number(), published_books: z.number(), listened_seconds: z.number(), top_books: z.array(z.object({ id: z.string(), title: z.string(), listeners: z.number(), listened_seconds: z.number() })) });
+export const getAdminData = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).inputValidator(d => adminListSchema.parse(d)).handler(async ({ data, context }) => {
+  const db = context.supabase;
+  await verifyAdmin(db, context.userId);
+  const from = (data.page - 1) * 20;
+  const q = data.q.replace(/[%_]/g, "");
+  if (data.section === "overview") return { section: "overview" as const, stats: statsSchema.parse(checked(await db.rpc("admin_stats"))) };
+  if (data.section === "books") {
+    let query = db.from("books").select("id,title,slug,status,cover_url,duration_seconds,featured", { count: "exact" }).order("created_at", { ascending: false }).order("id");
+    if (q) query = query.ilike("title", `%${q}%`);
+    const result = await query.range(from, from + 19); checked(result);
+    return { section: "books" as const, rows: result.data ?? [], total: result.count ?? 0 };
+  }
+  if (data.section === "users") {
+    let query = db.from("profiles").select("id,display_name,created_at", { count: "exact" }).order("created_at", { ascending: false }).order("id");
+    if (q) query = query.ilike("display_name", `%${q}%`);
+    const result = await query.range(from, from + 19); const profiles = checked(result) ?? [];
+    const ids = profiles.map(p => p.id);
+    const roles = ids.length ? checked(await db.from("user_roles").select("user_id,role").in("user_id", ids)) ?? [] : [];
+    const blocks = ids.length ? checked(await db.from("user_blocks").select("user_id").in("user_id", ids)) ?? [] : [];
+    return { section: "users" as const, rows: profiles.map(p => ({ ...p, isAdmin: roles.some(r => r.user_id === p.id && r.role === "admin"), isBlocked: blocks.some(b => b.user_id === p.id), isSelf: p.id === context.userId })), total: result.count ?? 0 };
+  }
+  if (data.section === "reviews") {
+    let query = db.from("reviews").select("id,rating,comment,hidden,created_at,books(title),profiles(display_name)", { count: "exact" }).order("created_at", { ascending: false }).order("id");
+    if (q) query = query.ilike("comment", `%${q}%`);
+    const result = await query.range(from, from + 19); checked(result);
+    return { section: "reviews" as const, rows: result.data ?? [], total: result.count ?? 0 };
+  }
+  let query = db.from(data.section).select("*", { count: "exact" }).order("name").order("id");
+  if (q) query = query.ilike("name", `%${q}%`);
+  const result = await query.range(from, from + 19); checked(result);
+  return { section: "references" as const, rows: (result.data ?? []).map(r => ({ id: r.id, name: r.name, slug: "slug" in r ? r.slug : "", bio: "bio" in r ? r.bio : "" })), total: result.count ?? 0 };
+});
+export const getAdminBook = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).inputValidator(d => z.object({ id: z.string().uuid() }).parse(d)).handler(async ({ data, context }) => {
+  const db = context.supabase; await verifyAdmin(db, context.userId);
+  const book = checked(await db.from("books").select("*").eq("id", data.id).maybeSingle());
+  const chapters = checked(await db.from("chapters").select("*").eq("book_id", data.id).order("position").order("id").limit(200));
+  const categories = checked(await db.from("categories").select("id,name").order("name").limit(200));
+  const authors = checked(await db.from("authors").select("id,name").order("name").limit(200));
+  const narrators = checked(await db.from("narrators").select("id,name").order("name").limit(200));
+  const cover = book?.cover_url?.startsWith("/api/public/media/covers/") ? book.cover_url.slice("/api/public/media/covers/".length) : null;
+  const signed = cover ? await db.storage.from("covers").createSignedUrl(cover, 300) : null;
+  let coverPreview = signed?.data?.signedUrl ?? null;
+  if (coverPreview) { const url = new URL(coverPreview); const base = import.meta.env["VITE_SUPABASE_URL"] as string | undefined; if (base) { const b = new URL(base); url.host = b.host; url.protocol = b.protocol; } coverPreview = url.toString(); }
+  return { book, chapters: chapters ?? [], categories: categories ?? [], authors: authors ?? [], narrators: narrators ?? [], coverPreview };
+});
+export const adminAction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(d => adminActionSchema.parse(d)).handler(async ({ data, context }) => performAdminAction(context.supabase, context.userId, data));
