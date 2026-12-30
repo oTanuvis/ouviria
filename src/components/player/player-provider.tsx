@@ -1,3 +1,4 @@
+import { EMPTY_NARRATIVE, activeNarrative, type NarrativeData, type Character, type Environment } from "@/lib/narrative";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
@@ -8,6 +9,7 @@ import type { BookDetail, BookSummary, ChapterInfo } from "@/lib/catalog-types";
 import { useAuth } from "@/hooks/use-auth";
 export type PlayingBook = BookSummary & { chapters: ChapterInfo[] };
 type PlayerValue = {
+  activeCharacter: Character | null; activeEnvironment: Environment | null;
   book: PlayingBook | null; chapter: ChapterInfo | null; isSample: boolean;
   playing: boolean; busy: boolean; time: number; duration: number; rate: number;
   sleepAt: number | null; remainingSleep: number; volume: number;
@@ -22,6 +24,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const audio = useRef<HTMLAudioElement | null>(null);
+  const [narrative, setNarrative] = useState<NarrativeData>(EMPTY_NARRATIVE);
   const [book, setBook] = useState<PlayingBook | null>(null);
   const [chapter, setChapter] = useState<ChapterInfo | null>(null);
   const [isSample, setIsSample] = useState(false);
@@ -63,7 +66,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       const next = s.book?.chapters[index + 1];
       void saveRef.current(!next).then(() => { if (next && s.book) void playChapterRef.current(s.book, next); });
     };
-    a.addEventListener("timeupdate", onTime); a.addEventListener("loadedmetadata", onDuration); a.addEventListener("play", onPlay); a.addEventListener("pause", onPause); a.addEventListener("ended", onEnded); a.addEventListener("error", onError);
+    a.addEventListener("seeked", onTime); a.addEventListener("timeupdate", onTime); a.addEventListener("loadedmetadata", onDuration); a.addEventListener("play", onPlay); a.addEventListener("pause", onPause); a.addEventListener("ended", onEnded); a.addEventListener("error", onError);
     const tick = window.setInterval(() => { if (!a.paused && !current.current.isSample) listened.current += 1; }, 1000);
     const onHide = () => { if (document.visibilityState === "hidden") void saveRef.current(); };
     document.addEventListener("visibilitychange", onHide);
@@ -85,10 +88,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const req = ++requestId.current; setBusy(true);
     try {
       await saveRef.current(); audio.current?.pause();
-      const { url } = await getAudio({ data: { chapterId: c.id } });
+      const { url, narrative: scene } = await getAudio({ data: { chapterId: c.id } });
       if (req !== requestId.current) return;
       current.current = { book: b, chapter: c, isSample: false, user };
-      setBook(b); setChapter(c); setIsSample(false);
+      setNarrative(scene); setBook(b); setChapter(c); setIsSample(false);
       await startSource(url, pos);
     } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível abrir o áudio"); }
     finally { if (req === requestId.current) setBusy(false); }
@@ -104,10 +107,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   };
   const playSample = async (b: BookSummary, url: string) => {
     ++requestId.current; setBusy(true);
-    try { await saveRef.current(); audio.current?.pause(); current.current = { book: { ...b, chapters: [] }, chapter: null, isSample: true, user }; setBook({ ...b, chapters: [] }); setChapter(null); setIsSample(true); await startSource(url); }
+    try { await saveRef.current(); audio.current?.pause(); current.current = { book: { ...b, chapters: [] }, chapter: null, isSample: true, user }; setBook({ ...b, chapters: [] }); setChapter(null); setIsSample(true); setNarrative(EMPTY_NARRATIVE); await startSource(url); }
     catch { toast.error("Não foi possível reproduzir a amostra."); } finally { setBusy(false); }
   };
-  return <PlayerContext.Provider value={{ book, chapter, isSample, playing, busy, time, duration, rate, sleepAt, remainingSleep, volume, playBook, playSample,
+  const active = activeNarrative(narrative, time);
+  return <PlayerContext.Provider value={{ activeCharacter: isSample ? null : active.character, activeEnvironment: isSample ? null : active.environment, book, chapter, isSample, playing, busy, time, duration, rate, sleepAt, remainingSleep, volume, playBook, playSample,
     toggle: () => { const a = audio.current; if (!a) return; if (a.paused) void a.play().catch(() => toast.error("Tente abrir o áudio novamente.")); else a.pause(); },
     seek: t => { const a = audio.current; if (a) { a.currentTime = Math.max(0, Math.min(t, a.duration || 0)); setTime(a.currentTime); void saveRef.current(); } },
     setRate: r => { if (r >= .75 && r <= 2) { setRateState(r); if (audio.current) audio.current.playbackRate = r; } },

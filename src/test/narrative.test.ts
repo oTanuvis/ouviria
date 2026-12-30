@@ -1,0 +1,23 @@
+import { describe,it,expect } from "vitest";
+import { databaseId } from "@/lib/identifiers";
+import { activeNarrative,validateInterval,parseTime,EMPTY_NARRATIVE,type NarrativeData } from "@/lib/narrative";
+import { adminActionSchema } from "@/lib/admin-schema";
+const bookId="20000000-0000-0000-0000-000000000001";
+const chapterId="30000000-0000-0000-0000-000000000001";
+const character={id:"character",book_id:bookId,name:"Personagem cadastrado",image_path:null,imageUrl:null,created_at:""};
+const environment={id:"rain",book_id:bookId,name:"Clima cadastrado",effect:"rain",color:"#6ea8ba",intensity:0.6,created_at:""};
+const event=(id:string,start:number,end:number,kind:string)=>({id,chapter_id:chapterId,start_seconds:start,end_seconds:end,kind,character_id:kind==="character"?character.id:null,environment_id:kind==="environment"?environment.id:null,created_at:""});
+const data:NarrativeData={characters:[character],environments:[environment],events:[event("rain",5,10,"environment"),event("voice",7,9,"character")]};
+describe("Narrative synchronization",()=>{
+ it("uses default visuals when nothing is configured",()=>expect(activeNarrative(EMPTY_NARRATIVE,10)).toEqual({character:null,environment:null}));
+ it("starts rain at the exact start",()=>expect(activeNarrative(data,5).environment?.effect).toBe("rain"));
+ it("ends rain at the exact end",()=>expect(activeNarrative(data,10).environment).toBeNull());
+ it("shows character and rain at the same time",()=>{expect(activeNarrative(data,8).character?.name).toBe(character.name);expect(activeNarrative(data,8).environment?.id).toBe(environment.id);});
+ it("removes character when seeking back before the speech",()=>{activeNarrative(data,8);expect(activeNarrative(data,6).character).toBeNull();});
+ it("removes all effects when seeking past events",()=>expect(activeNarrative(data,12)).toEqual({character:null,environment:null}));
+ it("uses latest start for overlapping effects",()=>{const other={...environment,id:"snow",effect:"snow"};expect(activeNarrative({...data,environments:[environment,other],events:[...data.events,{...event("snow",8,11,"environment"),environment_id:"snow"}]},8).environment?.effect).toBe("snow");});
+ it("rejects reversed and out-of-chapter intervals",()=>{expect(()=>validateInterval(5,4,10)).toThrow();expect(()=>validateInterval(-1,5,10)).toThrow();expect(()=>validateInterval(5,11,10)).toThrow();expect(()=>validateInterval(0,10,10)).not.toThrow();});
+ it("accepts minute and hour input",()=>{expect(parseTime("1:30.5")).toBe(90.5);expect(parseTime("1:00:00")).toBe(3600);expect(parseTime("not time")).toBeNaN();});
+ it("accepts the existing PostgreSQL book and chapter identifiers",()=>{expect(databaseId.safeParse(bookId).success).toBe(true);expect(databaseId.safeParse(chapterId).success).toBe(true);expect(adminActionSchema.safeParse({action:"bookStatus",id:bookId,status:"draft"}).success).toBe(true);});
+ it("rejects malformed identifiers",()=>expect(databaseId.safeParse("../../file").success).toBe(false));
+});

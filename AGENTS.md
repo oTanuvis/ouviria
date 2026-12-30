@@ -34,3 +34,7 @@ use the editor.
 
 ## Administration
 - Keep admin UI under the authenticated route and admin actions in server functions; verify roles with the caller’s client before each operation so direct requests cannot bypass access checks.
+
+## Narrative timeline
+- Keep chapter events and book-owned characters/environments in Lovable Cloud, enforce same-book references and interval bounds, and derive visual state from actual audio time without a second audio source.
+- Validate identifiers with the PostgreSQL UUID syntax, not RFC version restrictions, because existing catalogue IDs use non-versioned UUIDs.

@@ -1,0 +1,4 @@
+CREATE POLICY "Read character media" ON storage.objects FOR SELECT TO authenticated USING (bucket_id='characters' AND ((SELECT public.has_role((SELECT auth.uid()),'admin')) OR name IN (SELECT c.image_path FROM public.book_characters c JOIN public.books b ON b.id=c.book_id WHERE b.status='published')));
+CREATE POLICY "Admins upload character media" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id='characters' AND (SELECT public.has_role((SELECT auth.uid()),'admin')));
+CREATE POLICY "Admins update character media" ON storage.objects FOR UPDATE TO authenticated USING (bucket_id='characters' AND (SELECT public.has_role((SELECT auth.uid()),'admin'))) WITH CHECK (bucket_id='characters' AND (SELECT public.has_role((SELECT auth.uid()),'admin')));
+CREATE POLICY "Admins delete character media" ON storage.objects FOR DELETE TO authenticated USING (bucket_id='characters' AND (SELECT public.has_role((SELECT auth.uid()),'admin')));

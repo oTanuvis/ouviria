@@ -1,8 +1,9 @@
+import { databaseId } from "./identifiers";
 import { z } from "zod";
 export const adminSectionSchema = z.enum(["overview", "books", "categories", "authors", "narrators", "users", "reviews"]);
 export type AdminSection = z.infer<typeof adminSectionSchema>;
 export const adminListSchema = z.object({ section: adminSectionSchema, page: z.number().int().min(1).default(1), q: z.string().max(100).default("") });
-const id = z.string().uuid();
+const id = databaseId;
 export const adminActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("saveBook"), id, title: z.string().trim().min(1).max(200), slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/), synopsis: z.string().max(20000), author_id: id.nullable(), narrator_id: id.nullable(), category_id: id.nullable(), featured: z.boolean(), cover_url: z.string().nullable(), sample_url: z.string().nullable() }),
   z.object({ action: z.literal("bookStatus"), id, status: z.enum(["draft", "published"]) }),

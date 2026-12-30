@@ -22,6 +22,20 @@
       "when": 1798640837979,
       "tag": "0002_restrict_profiles_and_private_media",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798642392858,
+      "tag": "0003_book_narrative_timeline",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798642434262,
+      "tag": "0004_character_media_permissions",
+      "breakpoints": true
     }
   ]
 }

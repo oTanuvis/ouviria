@@ -179,3 +179,23 @@
   gap: 10px;
   padding-inline: 12px;
 }
+
+/* Narrative visuals use a book-owned color, never extra audio. */
+.atmosphere { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; opacity:1; }
+.atmosphere-glow { position:absolute; inset:-20%; background:radial-gradient(ellipse at 70% 20%,color-mix(in oklab,var(--scene-color) 30%,transparent),transparent 65%); opacity:var(--scene-intensity); transition:background 1s,opacity 1s; }
+.atmosphere-default .atmosphere-glow { opacity:.12; }
+.atmosphere i { position:absolute; left:var(--x); top:-15%; display:block; background:var(--scene-color); animation:scene-fall var(--speed) linear var(--delay) infinite; opacity:calc(var(--scene-intensity) * .55); }
+.atmosphere-rain i { width:1px; height:48px; box-shadow:0 0 8px var(--scene-color); transform:rotate(12deg); }
+.atmosphere-snow i { width:5px; height:5px; border-radius:50%; background:var(--foreground); animation-duration:calc(var(--speed)*3); }
+.atmosphere-embers i { width:3px; height:3px; border-radius:50%; box-shadow:0 0 12px var(--scene-color); animation-name:scene-rise; animation-duration:calc(var(--speed)*2); }
+.atmosphere-stars i { top:calc(var(--x)*.85); width:2px; height:2px; border-radius:50%; box-shadow:0 0 8px var(--scene-color); animation-name:scene-star; animation-duration:calc(var(--speed)*2); }
+.atmosphere-fog i { top:var(--x); width:35%; height:20%; border-radius:50%; background:radial-gradient(ellipse,color-mix(in oklab,var(--scene-color) 12%,transparent),transparent 70%); animation-name:scene-fog; animation-duration:calc(var(--speed)*4); }
+.atmosphere-paused i { animation-play-state:paused; }
+.character-entrance { animation:character-enter .5s ease-out both; }
+@keyframes scene-fall { from { translate:0 -20%; } to { translate:var(--drift) 110vh; } }
+@keyframes scene-rise { from { translate:0 110vh; opacity:0; } 25% { opacity:var(--scene-intensity); } to { translate:var(--drift) -10vh; opacity:0; } }
+@keyframes scene-star { 0%,100% { opacity:.1; } 50% { opacity:var(--scene-intensity); } }
+@keyframes scene-fog { 0%,100% { translate:-10% 0; } 50% { translate:20% 10%; } }
+@keyframes character-enter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@media (prefers-reduced-motion:reduce) { .atmosphere i { animation:none; top:var(--x); } .character-entrance { animation:none; } }
+@media (max-width:640px) { .atmosphere i:nth-child(n+17) { display:none; } }

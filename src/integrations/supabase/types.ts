@@ -36,6 +36,92 @@ export type Database = {
         }
         Relationships: []
       }
+      book_characters: {
+        Row: {
+          book_id: string
+          created_at: string
+          id: string
+          image_path: string | null
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          book_id: string
+          created_at?: string
+          id?: string
+          image_path?: string | null
+          name: string
+        }
+        Update: {
+          book_id?: string
+          created_at?: string
+          id?: string
+          image_path?: string | null
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "book_characters_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "book_listing"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "book_characters_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      book_environments: {
+        Row: {
+          book_id: string
+          color: string
+          created_at: string
+          effect: string
+          id: string
+          intensity: number
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          book_id: string
+          color?: string
+          created_at?: string
+          effect?: string
+          id?: string
+          intensity?: number
+          name: string
+        }
+        Update: {
+          book_id?: string
+          color?: string
+          created_at?: string
+          effect?: string
+          id?: string
+          intensity?: number
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "book_environments_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "book_listing"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "book_environments_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bookmarks: {
         Row: {
           book_id: string
@@ -203,6 +289,62 @@ export type Database = {
           slug?: string
         }
         Relationships: []
+      }
+      chapter_events: {
+        Row: {
+          chapter_id: string
+          character_id: string | null
+          created_at: string
+          end_seconds: number
+          environment_id: string | null
+          id: string
+          kind: string
+          start_seconds: number
+        }
+        ComputedFields: never
+        Insert: {
+          chapter_id: string
+          character_id?: string | null
+          created_at?: string
+          end_seconds: number
+          environment_id?: string | null
+          id?: string
+          kind: string
+          start_seconds: number
+        }
+        Update: {
+          chapter_id?: string
+          character_id?: string | null
+          created_at?: string
+          end_seconds?: number
+          environment_id?: string | null
+          id?: string
+          kind?: string
+          start_seconds?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chapter_events_chapter_id_fkey"
+            columns: ["chapter_id"]
+            isOneToOne: false
+            referencedRelation: "chapters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chapter_events_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: false
+            referencedRelation: "book_characters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chapter_events_environment_id_fkey"
+            columns: ["environment_id"]
+            isOneToOne: false
+            referencedRelation: "book_environments"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       chapters: {
         Row: {

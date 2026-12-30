@@ -18,3 +18,10 @@
 
 - [x] Ações protegidas e gestão de conteúdo.
 - [x] Testes de permissões, arquivos, capítulos, publicação, cadastros, bloqueio e moderação no navegador.
+
+## Player imersivo e correção da edição
+- [ ] Corrigir abertura e gravação dos livros e capítulos existentes.
+- [ ] Personagens e ambientes por livro, com imagens privadas.
+- [ ] Editor com ondas, reprodução, trechos e seleção de minutagem.
+- [ ] Player cinematográfico sincronizado, preservando controles.
+- [ ] Testes de permissões, edição, efeitos, busca no áudio e celular.

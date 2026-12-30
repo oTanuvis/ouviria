@@ -1,3 +1,4 @@
+import { databaseId } from "./identifiers";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -36,7 +37,7 @@ export const getAdminData = createServerFn({ method: "GET" }).middleware([requir
   const result = await query.range(from, from + 19); checked(result);
   return { section: "references" as const, rows: (result.data ?? []).map(r => ({ id: r.id, name: r.name, slug: "slug" in r ? r.slug : "", bio: "bio" in r ? r.bio : "" })), total: result.count ?? 0 };
 });
-export const getAdminBook = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).inputValidator(d => z.object({ id: z.string().uuid() }).parse(d)).handler(async ({ data, context }) => {
+export const getAdminBook = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).inputValidator(d => z.object({ id: databaseId }).parse(d)).handler(async ({ data, context }) => {
   const db = context.supabase; await verifyAdmin(db, context.userId);
   const book = checked(await db.from("books").select("*").eq("id", data.id).maybeSingle());
   const chapters = checked(await db.from("chapters").select("*").eq("book_id", data.id).order("position").order("id").limit(200));
