@@ -5,7 +5,7 @@
 - [ ] Início, catálogo e detalhes do livro
 - [ ] Player fixo (capítulos, velocidade, timer, marcadores, progresso entre aparelhos)
 - [ ] Minha biblioteca e perfil
-- [ ] Painel /admin (visão geral, livros, cadastros, usuários, comentários) — em verificação
+- [x] Painel /admin (visão geral, livros, cadastros, usuários, comentários)
 - [ ] Testes no navegador
 
 ## Correções de segurança selecionadas
@@ -17,4 +17,4 @@
 ## Painel administrador
 
 - [x] Ações protegidas e gestão de conteúdo.
-- [ ] Testes de permissões e ações no navegador.
+- [x] Testes de permissões, arquivos, capítulos, publicação, cadastros, bloqueio e moderação no navegador.
