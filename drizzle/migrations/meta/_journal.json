@@ -15,6 +15,13 @@
       "when": 1798639813627,
       "tag": "0001_ouviria_public_media_read",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798640837979,
+      "tag": "0002_restrict_profiles_and_private_media",
+      "breakpoints": true
     }
   ]
 }

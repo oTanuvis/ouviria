@@ -155,7 +155,7 @@ export async function fetchBook(slug: string): Promise<BookDetail | null> {
       .order("id"),
     supabasePublic
       .from("reviews")
-      .select("id, user_id, rating, comment, created_at, profiles(display_name, avatar_url)")
+      .select("id, user_id, rating, comment, created_at")
       .eq("book_id", book.id)
       .eq("hidden", false)
       .order("created_at", { ascending: false })
@@ -164,6 +164,17 @@ export async function fetchBook(slug: string): Promise<BookDetail | null> {
   if (chaptersRes.error || reviewsRes.error) {
     console.error(chaptersRes.error ?? reviewsRes.error);
     throw new Error("Não foi possível carregar o livro");
+  }
+
+  // Preserve the names on deliberately public reviews without exposing the profile
+  // directory or private photos. IDs come only from visible reviews of this book.
+  const reviewerNames = new Map<string, string>();
+  const reviewerIds = [...new Set(reviewsRes.data.map(r => r.user_id))];
+  if (reviewerIds.length) {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const names = await supabaseAdmin.from("profiles").select("id, display_name").in("id", reviewerIds);
+    if (names.error) throw new Error("Não foi possível carregar as avaliações");
+    for (const name of names.data) reviewerNames.set(name.id, name.display_name);
   }
 
   return {
@@ -184,8 +195,8 @@ export async function fetchBook(slug: string): Promise<BookDetail | null> {
       rating: r.rating,
       comment: r.comment,
       createdAt: r.created_at,
-      authorName: r.profiles?.display_name || "Ouvinte",
-      authorAvatar: r.profiles?.avatar_url ?? null,
+      authorName: reviewerNames.get(r.user_id) || "Ouvinte",
+      authorAvatar: null,
     })),
   };
 }

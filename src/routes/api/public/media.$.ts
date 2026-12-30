@@ -1,21 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// Public media only: covers, samples and avatars. Full audiobook audio lives in a
-// separate private folder and is never served here.
-const PUBLIC_BUCKETS = new Set(["covers", "samples", "avatars"]);
+import { publicMediaReference } from "@/lib/media-access";
 
 export const Route = createFileRoute("/api/public/media/$")({
   server: {
     handlers: {
       GET: async ({ params }) => {
-        const parts = (params._splat ?? "").split("/").filter(Boolean);
-        const bucket = parts[0];
-        const path = parts.slice(1).join("/");
-        if (!bucket || !PUBLIC_BUCKETS.has(bucket) || !path || path.includes("..")) {
-          return new Response("Not found", { status: 404 });
-        }
+        const media = publicMediaReference(params._splat ?? "");
+        if (!media) return new Response("Not found", { status: 404 });
         const { supabasePublic } = await import("@/integrations/supabase/client.server");
-        const { data, error } = await supabasePublic.storage.from(bucket).createSignedUrl(path, 3600);
+        // Verify a published book references this exact file before privileged signing.
+        // Never authorize by bucket alone: drafts, unlinked files and avatars stay private.
+        const column = media.bucket === "covers" ? "cover_url" : "sample_url";
+        const book = await supabasePublic.from("books").select("id")
+          .eq("status", "published").eq(column, media.reference).limit(1).maybeSingle();
+        if (book.error || !book.data) return new Response("Not found", { status: 404 });
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data, error } = await supabaseAdmin.storage.from(media.bucket).createSignedUrl(media.path, 300);
         if (error || !data?.signedUrl) return new Response("Not found", { status: 404 });
 
         const target = new URL(data.signedUrl);
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/api/public/media/$")({
         }
         return new Response(null, {
           status: 302,
-          headers: { Location: target.toString(), "Cache-Control": "public, max-age=1800" },
+          headers: { Location: target.toString(), "Cache-Control": "no-store" },
         });
       },
     },

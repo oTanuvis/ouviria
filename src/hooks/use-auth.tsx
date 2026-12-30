@@ -4,7 +4,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 
-type Account = { displayName: string; avatarUrl: string | null; isAdmin: boolean; isBlocked: boolean };
+import { ownedAvatarPath } from "@/lib/media-access";
+
+type Account = { displayName: string; avatarUrl: string | null; avatarReference: string | null; isAdmin: boolean; isBlocked: boolean };
 
 type AuthValue = {
   user: User | null;
@@ -46,6 +48,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const accountQuery = useQuery({
     queryKey: ["me", "account", userId],
     enabled: !!userId,
+    staleTime: 180_000,
+    refetchInterval: 180_000,
     queryFn: async (): Promise<Account> => {
       const id = userId ?? "";
       const [profile, roles, block] = await Promise.all([
@@ -53,9 +57,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         supabase.from("user_roles").select("role").eq("user_id", id),
         supabase.from("user_blocks").select("user_id").eq("user_id", id).maybeSingle(),
       ]);
+      if (profile.error || roles.error || block.error) throw new Error("Não foi possível carregar sua conta");
+      const avatarReference = profile.data?.avatar_url ?? null;
+      const path = ownedAvatarPath(avatarReference, id);
+      let avatarUrl = avatarReference?.startsWith("https://") ? avatarReference : null;
+      if (path) {
+        const signed = await supabase.storage.from("avatars").createSignedUrl(path, 300);
+        avatarUrl = signed.data?.signedUrl ?? null;
+      }
       return {
+        avatarReference,
         displayName: profile.data?.display_name ?? "",
-        avatarUrl: profile.data?.avatar_url ?? null,
+        avatarUrl,
         isAdmin: (roles.data ?? []).some((r) => r.role === "admin"),
         isBlocked: !!block.data,
       };
