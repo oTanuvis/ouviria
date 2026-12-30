@@ -165,3 +165,17 @@
     display: none;
   }
 }
+:root {
+  --google-background: oklch(0.187 0.002 286);
+  --google-border: oklch(0.65 0.008 130);
+  --google-foreground: oklch(0.918 0 0);
+}
+.google-button {
+  background: var(--google-background);
+  border-color: var(--google-border);
+  color: var(--google-foreground);
+  font-size: 14px;
+  font-weight: 500;
+  gap: 10px;
+  padding-inline: 12px;
+}

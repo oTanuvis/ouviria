@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 
 type Account = { displayName: string; avatarUrl: string | null; isAdmin: boolean; isBlocked: boolean };
@@ -24,13 +24,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const queryClient = useQueryClient();
   const router = useRouter();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
       setLoading(false);
       if (event === "SIGNED_OUT") queryClient.removeQueries({ queryKey: ["me"] });
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT") void router.invalidate();
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") void router.invalidate();
+      if (event === "SIGNED_IN" || event === "USER_UPDATED") void queryClient.invalidateQueries();
     });
     void supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
@@ -69,10 +71,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAdmin: accountQuery.data?.isAdmin ?? false,
       isBlocked: accountQuery.data?.isBlocked ?? false,
       signOut: async () => {
+        await queryClient.cancelQueries();
+        queryClient.clear();
         await supabase.auth.signOut();
+        await navigate({ to: "/auth", replace: true });
       },
     }),
-    [session, loading, accountQuery.data],
+    [session, loading, accountQuery.data, navigate, queryClient],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
