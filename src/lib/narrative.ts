@@ -29,3 +29,9 @@ export const narrativeActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("event"), id: databaseId, chapterId: databaseId, start: z.number().min(0), end: z.number().positive(), kind: z.enum(["character","environment"]), referenceId: databaseId }),
   z.object({ action: z.literal("delete"), id: databaseId, table: z.enum(["book_characters","book_environments","chapter_events"]) }),
 ]);
+
+/** A character image may only be signed when it sits directly in its own book's folder. */
+export function characterImagePath(path: string | null, bookId: string): string | null {
+  if (!path || !path.startsWith(`${bookId}/`)) return null;
+  return /^[a-zA-Z0-9_-]+\.[a-zA-Z0-9]+$/.test(path.slice(bookId.length + 1)) ? path : null;
+}

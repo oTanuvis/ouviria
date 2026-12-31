@@ -36,6 +36,13 @@
       "when": 1798642434262,
       "tag": "0004_character_media_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798680895419,
+      "tag": "0005_restrict_character_media_read",
+      "breakpoints": true
     }
   ]
 }

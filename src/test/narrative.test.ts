@@ -21,3 +21,15 @@ describe("Narrative synchronization",()=>{
  it("accepts the existing PostgreSQL book and chapter identifiers",()=>{expect(databaseId.safeParse(bookId).success).toBe(true);expect(databaseId.safeParse(chapterId).success).toBe(true);expect(adminActionSchema.safeParse({action:"bookStatus",id:bookId,status:"draft"}).success).toBe(true);});
  it("rejects malformed identifiers",()=>expect(databaseId.safeParse("../../file").success).toBe(false));
 });
+
+import { characterImagePath } from "@/lib/narrative";
+describe("character image signing", () => {
+  const book = "20000000-0000-0000-0000-000000000001";
+  it("accepts an image stored in the character's own book folder", () => {
+    expect(characterImagePath(`${book}/hero.jpg`, book)).toBe(`${book}/hero.jpg`);
+  });
+  it("refuses images from another book or nested or traversing paths", () => {
+    for (const p of ["20000000-0000-0000-0000-000000000002/hero.jpg", `${book}/../x.jpg`, `${book}/a/b.jpg`, "hero.jpg"]) expect(characterImagePath(p, book)).toBeNull();
+    expect(characterImagePath(null, book)).toBeNull();
+  });
+});
