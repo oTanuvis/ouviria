@@ -62,7 +62,7 @@ function Book() {
         {backdrop && <img data-testid="book-banner" data-source={book.bannerUrl ? "banner" : "cover"} src={backdrop} alt="" width={1920} height={1080} fetchPriority="high" className={`size-full object-cover ${book.bannerUrl ? "" : "lg:scale-110 lg:blur-2xl"}`}/>}
         <div className="book-hero-veil"/>
       </div>
-      <Link to="/catalogo" className="absolute left-0 top-4 inline-flex items-center gap-2 rounded-full border border-foreground/10 bg-background/60 px-3.5 py-2 text-xs font-semibold backdrop-blur-md hover:text-primary lg:top-6"><ArrowLeft className="size-3.5"/>Catálogo</Link>
+      <Link to="/catalogo" className="absolute left-0 top-4 z-10 inline-flex items-center gap-2 rounded-full border border-foreground/10 bg-background/60 px-3.5 py-2 text-xs font-semibold backdrop-blur-md hover:text-primary lg:top-6"><ArrowLeft className="size-3.5"/>Catálogo</Link>
       <div className="player-rise pt-[calc(var(--hero)_-_5.5rem)] lg:grid lg:min-h-[540px] lg:grid-cols-[240px_minmax(0,1fr)] lg:items-end lg:gap-10 lg:pb-2 lg:pt-28 xl:grid-cols-[270px_minmax(0,1fr)] xl:gap-12">
         <div className="hidden lg:block">
           <div className="aspect-square overflow-hidden rounded-2xl bg-secondary shadow-cover ring-1 ring-foreground/10">
