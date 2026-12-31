@@ -20,8 +20,11 @@
 - [x] Testes de permissões, arquivos, capítulos, publicação, cadastros, bloqueio e moderação no navegador.
 
 ## Player imersivo e correção da edição
-- [ ] Corrigir abertura e gravação dos livros e capítulos existentes.
-- [ ] Personagens e ambientes por livro, com imagens privadas.
-- [ ] Editor com ondas, reprodução, trechos e seleção de minutagem.
-- [ ] Player cinematográfico sincronizado, preservando controles.
-- [ ] Testes de permissões, edição, efeitos, busca no áudio e celular.
+- [x] Corrigir abertura e gravação dos livros e capítulos existentes.
+- [x] Personagens e ambientes por livro, com imagens privadas.
+- [x] Editor com ondas, reprodução, trechos e seleção de minutagem.
+- [x] Player cinematográfico sincronizado, preservando controles.
+- [x] Testes de permissões, edição, efeitos, busca no áudio e celular.
+
+## Migração solicitada para Supabase próprio
+- [ ] Preparar transferência de dados, contas e arquivos — Organização oTanuvis’s Org confirmada na imagem; aguardando projeto de destino, exportação do Cloud e arquivos de armazenamento; manter Lovable Cloud intacto até validar a transferência.
