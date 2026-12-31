@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminListSchema, adminActionSchema } from "./admin-schema";
 import { verifyAdmin, checked, performAdminAction } from "./admin.server";
+import { browserStorageUrl } from "./narrative.server";
 const statsSchema = z.object({ users: z.number(), books: z.number(), published_books: z.number(), listened_seconds: z.number(), top_books: z.array(z.object({ id: z.string(), title: z.string(), listeners: z.number(), listened_seconds: z.number() })) });
 export const getAdminData = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).inputValidator(d => adminListSchema.parse(d)).handler(async ({ data, context }) => {
   const db = context.supabase;
@@ -31,6 +32,13 @@ export const getAdminData = createServerFn({ method: "GET" }).middleware([requir
     if (q) query = query.ilike("comment", `%${q}%`);
     const result = await query.range(from, from + 19); checked(result);
     return { section: "reviews" as const, rows: result.data ?? [], total: result.count ?? 0 };
+  }
+  if (data.section === "sponsors") {
+    let query = db.from("sponsor_banners").select("*", { count: "exact" }).order("created_at", { ascending: false }).order("id");
+    if (q) query = query.ilike("name", `%${q}%`);
+    const result = await query.range(from, from + 19); const banners = checked(result) ?? [];
+    const signed = banners.length ? (await db.storage.from("sponsors").createSignedUrls(banners.map(b => b.image_path), 600)).data ?? [] : [];
+    return { section: "sponsors" as const, rows: banners.map(b => { const url = signed.find(s => s.path === b.image_path)?.signedUrl; return { ...b, preview: url ? browserStorageUrl(url) : null }; }), total: result.count ?? 0 };
   }
   let query = db.from(data.section).select("*", { count: "exact" }).order("name").order("id");
   if (q) query = query.ilike("name", `%${q}%`);

@@ -43,6 +43,20 @@
       "when": 1798680895419,
       "tag": "0005_restrict_character_media_read",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798681445917,
+      "tag": "0006_chapter_progress_and_sponsor_banners",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798681460998,
+      "tag": "0007_sponsor_policy_and_progress_indexes",
+      "breakpoints": true
     }
   ]
 }

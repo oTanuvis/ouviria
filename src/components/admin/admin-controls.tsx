@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 export function useAdminAction(onSuccess?: () => void) {
   const queryClient = useQueryClient(); const action = useServerFn(adminAction);
   return useMutation({ mutationFn: (data: AdminAction) => action({ data }), onSuccess: async () => {
-    await Promise.all(["admin", "home", "catalog", "book", "me"].map(key => queryClient.invalidateQueries({ queryKey: [key] })));
+    await Promise.all(["admin", "home", "catalog", "book", "me", "sponsors"].map(key => queryClient.invalidateQueries({ queryKey: [key] })));
     toast.success("Alteração salva."); onSuccess?.();
   }, onError: error => toast.error(error instanceof Error ? error.message : "Não foi possível salvar.") });
 }

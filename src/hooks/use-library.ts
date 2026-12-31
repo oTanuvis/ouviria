@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./use-auth";
 import type { BookSummary } from "@/lib/catalog-types";
+import type { SavedChapter } from "@/lib/listening";
 export type LibraryItem = { book: BookSummary; position: number; completed: boolean; chapterId: string | null; updatedAt: string; progressPercent: number };
 export function useLibrary() {
   const { user } = useAuth();
@@ -28,5 +29,15 @@ export function useLibrary() {
       items.push({ book, position: p.position_seconds, completed: p.completed, chapterId: p.chapter_id, updatedAt: p.updated_at, progressPercent: p.completed ? 100 : Math.min(99, Math.round((before + p.position_seconds) / Math.max(1, book.durationSeconds) * 100)) });
     }
     return { progress: items, favorites: fav.data.flatMap(f => { const b = summaries.get(f.book_id); return b ? [b] : []; }) };
+  }});
+}
+
+/** Where this listener stopped in each chapter of a book, keyed by chapter. */
+export function useChapterProgress(bookId: string | undefined) {
+  const { user } = useAuth();
+  return useQuery({ queryKey: ["me", "chapters", bookId, user?.id], enabled: !!user && !!bookId, staleTime: 15_000, queryFn: async () => {
+    const result = await supabase.from("chapter_progress").select("chapter_id, position_seconds, completed").eq("user_id", user?.id ?? "").eq("book_id", bookId ?? "").limit(500);
+    if (result.error) throw new Error("Não foi possível carregar seus capítulos");
+    return new Map(result.data.map(r => [r.chapter_id, { position: r.position_seconds, completed: r.completed } satisfies SavedChapter]));
   }});
 }

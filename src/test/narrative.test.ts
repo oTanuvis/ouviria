@@ -33,3 +33,16 @@ describe("character image signing", () => {
     expect(characterImagePath(null, book)).toBeNull();
   });
 });
+import { resumePosition } from "@/lib/listening";
+import { publicMediaReference } from "@/lib/media-access";
+import { sponsorLinkSchema, assertSponsorImage } from "@/lib/sponsors";
+describe("resuming a chapter", () => {
+  it("returns to where the listener stopped in that chapter", () => expect(resumePosition({ position: 201, completed: false }, 600)).toBe(201));
+  it("starts from the beginning when the chapter was never opened", () => expect(resumePosition(null, 600)).toBe(0));
+  it("starts a finished chapter from the beginning", () => { expect(resumePosition({ position: 600, completed: true }, 600)).toBe(0); expect(resumePosition({ position: 599, completed: false }, 600)).toBe(0); });
+});
+describe("sponsor banners", () => {
+  it("only accepts secure outside links", () => { expect(sponsorLinkSchema.safeParse("https://novels.example.com/promo").success).toBe(true); for (const v of ["http://novels.example.com", "javascript:alert(1)", "novels.example.com", ""]) expect(sponsorLinkSchema.safeParse(v).success).toBe(false); });
+  it("serves banner images through the public media address", () => expect(publicMediaReference("sponsors/abc/banner.png")?.bucket).toBe("sponsors"));
+  it("ties a banner image to its own banner folder", () => { expect(() => assertSponsorImage("b1/banner.png", "b1")).not.toThrow(); expect(() => assertSponsorImage("b2/banner.png", "b1")).toThrow(); expect(() => assertSponsorImage("b1/../x.png", "b1")).toThrow(); });
+});

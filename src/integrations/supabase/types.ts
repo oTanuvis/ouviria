@@ -346,6 +346,56 @@ export type Database = {
           },
         ]
       }
+      chapter_progress: {
+        Row: {
+          book_id: string
+          chapter_id: string
+          completed: boolean
+          position_seconds: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          book_id: string
+          chapter_id: string
+          completed?: boolean
+          position_seconds?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          book_id?: string
+          chapter_id?: string
+          completed?: boolean
+          position_seconds?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chapter_progress_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "book_listing"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chapter_progress_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chapter_progress_chapter_id_fkey"
+            columns: ["chapter_id"]
+            isOneToOne: false
+            referencedRelation: "chapters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chapters: {
         Row: {
           audio_path: string | null
@@ -592,6 +642,46 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      sponsor_banners: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          image_height: number
+          image_path: string
+          image_width: number
+          link_url: string
+          name: string
+          placement: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          image_height: number
+          image_path: string
+          image_width: number
+          link_url: string
+          name: string
+          placement: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          image_height?: number
+          image_path?: string
+          image_width?: number
+          link_url?: string
+          name?: string
+          placement?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       user_blocks: {
         Row: {

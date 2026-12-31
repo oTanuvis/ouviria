@@ -1,9 +1,9 @@
-/** Only the catalog's deliberately public media can pass the public endpoint. */
-export function publicMediaReference(splat: string): { bucket: "covers" | "samples"; path: string; reference: string } | null {
+/** Only deliberately public media (catalog covers, samples and sponsor banners) can pass the public endpoint. */
+export function publicMediaReference(splat: string): { bucket: "covers" | "samples" | "sponsors"; path: string; reference: string } | null {
   const parts = splat.split("/");
   const bucket = parts[0];
   const path = parts.slice(1).join("/");
-  if ((bucket !== "covers" && bucket !== "samples") || !path || parts.some(p => !p || p === "." || p === "..") || /[\\?#%]/.test(path)) return null;
+  if ((bucket !== "covers" && bucket !== "samples" && bucket !== "sponsors") || !path || parts.some(p => !p || p === "." || p === "..") || /[\\?#%]/.test(path)) return null;
   return { bucket, path, reference: `/api/public/media/${bucket}/${path}` };
 }
 

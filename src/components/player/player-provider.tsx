@@ -7,6 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { getChapterAudio } from "@/lib/listening.functions";
 import type { BookDetail, BookSummary, ChapterInfo } from "@/lib/catalog-types";
 import { useAuth } from "@/hooks/use-auth";
+import { resumePosition } from "@/lib/listening";
+import { formatClock } from "@/lib/format";
 export type PlayingBook = BookSummary & { chapters: ChapterInfo[] };
 type PlayerValue = {
   activeCharacter: Character | null; activeEnvironment: Environment | null;
@@ -42,14 +44,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const listened = useRef(0);
   const lastSave = useRef(0);
   const requestId = useRef(0);
-  const playChapterRef = useRef<(b: PlayingBook, c: ChapterInfo, pos?: number) => Promise<void>>(async () => {});
+  const playChapterRef = useRef<(b: PlayingBook, c: ChapterInfo, pos?: number | "resume") => Promise<void>>(async () => {});
   const save = async (completed = false) => {
     const s = current.current; const a = audio.current;
     if (!s.user || s.isSample || !s.book || !s.chapter || !a) return;
     const delta = listened.current; listened.current = 0;
     const { error } = await supabase.rpc("save_progress", { _book_id: s.book.id, _chapter_id: s.chapter.id, _position: a.currentTime, _completed: completed, _listened_delta: delta });
     if (error) { listened.current += delta; toast.error("Não foi possível salvar o ponto de audição. Tentaremos novamente."); }
-    else void queryClient.invalidateQueries({ queryKey: ["me", "library"] });
+    else { void queryClient.invalidateQueries({ queryKey: ["me", "library"] }); void queryClient.invalidateQueries({ queryKey: ["me", "chapters"] }); }
   };
   const saveRef = useRef(save); saveRef.current = save;
   useEffect(() => {
@@ -84,12 +86,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     a.src = url; a.playbackRate = rate; a.volume = volume; setTime(position); setDuration(0);
     await a.play();
   };
-  const playChapter = async (b: PlayingBook, c: ChapterInfo, pos = 0) => {
+  /** "resume" reopens the chapter where this listener left it; a number starts exactly there. */
+  const playChapter = async (b: PlayingBook, c: ChapterInfo, start: number | "resume" = 0) => {
     const req = ++requestId.current; setBusy(true);
     try {
       await saveRef.current(); audio.current?.pause();
+      let pos = start === "resume" ? 0 : start;
+      if (start === "resume" && user) {
+        const saved = await supabase.from("chapter_progress").select("position_seconds, completed").eq("user_id", user.id).eq("chapter_id", c.id).maybeSingle();
+        pos = resumePosition(saved.data ? { position: saved.data.position_seconds, completed: saved.data.completed } : null, c.durationSeconds);
+      }
       const { url, narrative: scene } = await getAudio({ data: { chapterId: c.id } });
       if (req !== requestId.current) return;
+      if (start === "resume" && pos > 0) toast(`Continuando de ${formatClock(pos)}`, { action: { label: "Ouvir do início", onClick: () => { pendingSeek.current = 0; if (audio.current) { audio.current.currentTime = 0; setTime(0); } } } });
       current.current = { book: b, chapter: c, isSample: false, user };
       setNarrative(scene); setBook(b); setChapter(c); setIsSample(false);
       await startSource(url, pos);
@@ -103,7 +112,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (!target) { const p = await supabase.from("progress").select("chapter_id, position_seconds, completed").eq("user_id", user.id).eq("book_id", b.id).maybeSingle(); if (p.data && !p.data.completed) { target = p.data.chapter_id ?? undefined; pos = p.data.position_seconds; } }
     const c = b.chapters.find(c => c.id === target) ?? b.chapters[0];
     if (!c) { toast.error("Este livro ainda não tem capítulos."); return; }
-    await playChapter(b, c, pos);
+    await playChapter(b, c, chapterId && position === undefined ? "resume" : pos);
   };
   const playSample = async (b: BookSummary, url: string) => {
     ++requestId.current; setBusy(true);
@@ -115,7 +124,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     toggle: () => { const a = audio.current; if (!a) return; if (a.paused) void a.play().catch(() => toast.error("Tente abrir o áudio novamente.")); else a.pause(); },
     seek: t => { const a = audio.current; if (a) { a.currentTime = Math.max(0, Math.min(t, a.duration || 0)); setTime(a.currentTime); void saveRef.current(); } },
     setRate: r => { if (r >= .75 && r <= 2) { setRateState(r); if (audio.current) audio.current.playbackRate = r; } },
-    selectChapter: id => { const c = book?.chapters.find(c => c.id === id); if (c && book) void playChapter(book, c); },
+    selectChapter: id => { const c = book?.chapters.find(c => c.id === id); if (c && book) void playChapter(book, c, "resume"); },
     setSleep: minutes => setSleepAt(minutes ? Date.now() + minutes * 60000 : null),
     setVolume: v => { setVolumeState(v); if (audio.current) audio.current.volume = v; },
     close: () => { ++requestId.current; audio.current?.pause(); setBook(null); setChapter(null); setSleepAt(null); },

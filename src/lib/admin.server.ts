@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { assertSponsorImage } from "./sponsors";
 import { assertNotSelf, assertMediaPath, type AdminAction } from "./admin-schema";
 export async function verifyAdmin(client: SupabaseClient<Database>, userId: string) {
   const result = await client.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -44,6 +45,20 @@ export async function performAdminAction(client: SupabaseClient<Database>, userI
       assertNotSelf(userId, data.id);
       if (data.enabled) checked(await client.from("user_blocks").upsert({ user_id: data.id, blocked_by: userId }, { onConflict: "user_id", ignoreDuplicates: true }));
       else checked(await client.from("user_blocks").delete().eq("user_id", data.id));
+      break;
+    }
+    case "saveSponsor": {
+      assertSponsorImage(data.image_path, data.id);
+      const previous = checked(await client.from("sponsor_banners").select("image_path").eq("id", data.id).maybeSingle());
+      const { action: _, ...banner } = data;
+      checked(await client.from("sponsor_banners").upsert({ ...banner, updated_at: new Date().toISOString() }));
+      if (previous && previous.image_path !== data.image_path) await client.storage.from("sponsors").remove([previous.image_path]);
+      break;
+    }
+    case "deleteSponsor": {
+      const previous = checked(await client.from("sponsor_banners").select("image_path").eq("id", data.id).maybeSingle());
+      checked(await client.from("sponsor_banners").delete().eq("id", data.id));
+      if (previous) await client.storage.from("sponsors").remove([previous.image_path]);
       break;
     }
     case "moderate": checked(await client.rpc("admin_set_review_hidden", { _review_id: data.id, _hidden: data.hidden })); break;

@@ -1,6 +1,7 @@
 import { databaseId } from "./identifiers";
 import { z } from "zod";
-export const adminSectionSchema = z.enum(["overview", "books", "categories", "authors", "narrators", "users", "reviews"]);
+import { sponsorSchema } from "./sponsors";
+export const adminSectionSchema = z.enum(["overview", "books", "categories", "authors", "narrators", "users", "reviews", "sponsors"]);
 export type AdminSection = z.infer<typeof adminSectionSchema>;
 export const adminListSchema = z.object({ section: adminSectionSchema, page: z.number().int().min(1).default(1), q: z.string().max(100).default("") });
 const id = databaseId;
@@ -14,6 +15,8 @@ export const adminActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("deleteReference"), table: z.enum(["categories", "authors", "narrators"]), id }),
   z.object({ action: z.literal("setAdmin"), id, enabled: z.boolean() }),
   z.object({ action: z.literal("setBlocked"), id, enabled: z.boolean() }),
+  sponsorSchema.extend({ action: z.literal("saveSponsor") }),
+  z.object({ action: z.literal("deleteSponsor"), id }),
   z.object({ action: z.literal("moderate"), id, hidden: z.boolean() }),
 ]);
 export type AdminAction = z.infer<typeof adminActionSchema>;

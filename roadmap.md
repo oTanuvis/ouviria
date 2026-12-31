@@ -28,3 +28,9 @@
 
 ## Migração solicitada para Supabase próprio
 - [ ] Preparar transferência de dados, contas e arquivos — Organização oTanuvis’s Org confirmada na imagem; aguardando projeto de destino, exportação do Cloud e arquivos de armazenamento; manter Lovable Cloud intacto até validar a transferência.
+
+## Player novo, retomada por capítulo e patrocínios
+- [x] Novo visual do player (barra e tela cheia), celular primeiro.
+- [x] Guardar e retomar o ponto de parada de cada capítulo.
+- [x] Banners de patrocínio geridos no painel.
+- [x] Testes no navegador (computador e celular).
