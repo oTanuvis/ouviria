@@ -71,6 +71,13 @@
       "when": 1798687607690,
       "tag": "0009_profiles_usernames_badges_chapter_comments",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798688083522,
+      "tag": "0010_restrict_user_badges_read",
+      "breakpoints": true
     }
   ]
 }

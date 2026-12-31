@@ -29,7 +29,8 @@ export async function fetchPublicProfile(username: string): Promise<PublicProfil
   const p = found.data;
   if (!p) return null;
   const [badges, favorites] = await Promise.all([
-    supabasePublic.from("user_badges").select("awarded_at, badges(id, name, description, icon)").eq("user_id", p.id).order("awarded_at").limit(100),
+    // Awarded badges are not readable by visitors; only this profile's own leave the server.
+    supabaseAdmin.from("user_badges").select("awarded_at, badges(id, name, description, icon)").eq("user_id", p.id).order("awarded_at").limit(100),
     // Favorites are private rows; they leave the server only while their owner chooses to show them.
     p.show_favorites ? supabaseAdmin.from("favorites").select("book_id").eq("user_id", p.id).order("created_at", { ascending: false }).limit(24) : null,
   ]);
