@@ -44,3 +44,10 @@
 - [x] Paletas centralizadas e redução de brilho.
 - [x] Seletor persistente e logo adaptada.
 - [x] Revisão de páginas, menus e player nos dois temas e tamanhos de tela.
+
+## Perfis e comentários por capítulo
+- [x] Base: @usuario único (troca a cada 30 dias), banner, favoritos no perfil, emblemas, comentários por capítulo.
+- [x] Perfil público e edição do perfil.
+- [x] Comentários (tela cheia no celular, aba flutuante no computador) no player e na página do livro.
+- [x] Moderação de comentários no painel.
+- [x] Testes no navegador (computador e celular).

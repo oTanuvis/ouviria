@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Media access
-- The public media endpoint signs only exact cover/banner/sample references on published books and exact images of active sponsor banners; avatar URLs are signed by the owning browser session so private storage never becomes a public proxy.
+- The public media endpoint signs only exact cover/banner/sample references on published books and exact images of active sponsor banners; a profile image is signed only while its owner's profile references that exact file as photo or banner, so private storage never becomes a public proxy.
 
 ## Administration
 - Keep admin UI under the authenticated route and admin actions in server functions; verify roles with the caller’s client before each operation so direct requests cannot bypass access checks.
@@ -41,3 +41,7 @@ use the editor.
 
 ## Visual themes
 - Centralize theme colors in src/styles.css; apply the saved visual preference before painting and keep logos and canvas colors synchronized without recreating the audio player.
+
+## Public profiles and comments
+- Keep the profiles table closed to visitors; server code projects only the public profile columns for the specific people shown, so no profile directory is exposed.
+- Enforce profile rules (username format, uniqueness, change interval, permanent join date, own-folder images) and comment rules (rate limit, book ownership, moderation-only updates) in the database, because the browser writes these rows directly.

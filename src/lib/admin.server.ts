@@ -67,6 +67,8 @@ export async function performAdminAction(client: SupabaseClient<Database>, userI
       if (previous) await client.storage.from("sponsors").remove([previous.image_path]);
       break;
     }
+    case "moderateComment": checked(await client.from("chapter_comments").update({ hidden: data.hidden }).eq("id", data.id)); break;
+    case "deleteComment": checked(await client.from("chapter_comments").delete().eq("id", data.id)); break;
     case "moderate": checked(await client.rpc("admin_set_review_hidden", { _review_id: data.id, _hidden: data.hidden })); break;
   }
   return { ok: true };

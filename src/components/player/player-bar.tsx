@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Play, Pause, RotateCcw, RotateCw, ListMusic, Moon, BookmarkPlus, Volume2, X, Loader2, ChevronDown, ChevronUp, Sparkles, SkipBack, SkipForward, Check, BookOpen } from "lucide-react";
+import { Play, Pause, RotateCcw, RotateCw, ListMusic, Moon, BookmarkPlus, Volume2, X, Loader2, ChevronDown, ChevronUp, Sparkles, SkipBack, SkipForward, Check, BookOpen, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { usePlayer } from "./player-provider";
 import { Atmosphere, CharacterPortrait, CharacterThumb } from "./atmosphere";
@@ -11,6 +11,7 @@ import { resumePosition } from "@/lib/listening";
 import { supabase } from "@/integrations/supabase/client";
 import { formatClock, PLAYBACK_RATES, SKIP_SECONDS } from "@/lib/format";
 import { SponsorBanner } from "@/components/sponsor-banner";
+import { MINIMIZE_PLAYER_EVENT, useComments } from "@/components/comments/comments-panel";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
@@ -33,10 +34,10 @@ function Speed({ className = "" }: { className?: string }) {
   return <Select value={String(p.rate)} onValueChange={v => p.setRate(Number(v))}><SelectTrigger aria-label="Velocidade do áudio" className={`h-9 w-[4.5rem] rounded-full border-foreground/10 bg-foreground/5 text-xs font-semibold ${className}`}><SelectValue/></SelectTrigger><SelectContent>{PLAYBACK_RATES.map(r => <SelectItem key={r} value={String(r)}>{r}x</SelectItem>)}</SelectContent></Select>;
 }
 function Tool({ label, text, active = false, disabled = false, onClick, children }: { label: string; text: string; active?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode }) {
-  return <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className={`flex min-w-0 flex-col items-center gap-1.5 rounded-2xl px-1 py-2.5 text-[10px] font-semibold transition-colors hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40 [&_svg]:size-5 ${active ? "text-primary" : "text-muted-foreground"}`}>{children}<span className="max-w-full truncate">{text}</span></button>;
+  return <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className={`flex min-w-0 flex-col items-center gap-1.5 rounded-2xl px-0.5 py-2.5 text-[10px] font-semibold transition-colors hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40 [&_svg]:size-5 ${active ? "text-primary" : "text-muted-foreground"}`}>{children}<span className="max-w-full truncate">{text}</span></button>;
 }
 export function PlayerBar() {
-  const p = usePlayer(); const { user } = useAuth(); const qc = useQueryClient();
+  const p = usePlayer(); const { user } = useAuth(); const qc = useQueryClient(); const comments = useComments();
   const [panel, setPanel] = useState<Panel>(null);
   const [expanded, setExpanded] = useState(false);
   const [animations, setAnimations] = useState(true);
@@ -49,6 +50,11 @@ export function PlayerBar() {
   }, onSuccess: () => { toast.success("Marcador salvo"); setPanel(null); setNote(""); void qc.invalidateQueries({ queryKey: ["me", "bookmarks"] }); }, onError: e => toast.error(e.message) });
   const open = expanded && !!p.book;
   useEffect(() => {
+    const minimize = () => setExpanded(false);
+    window.addEventListener(MINIMIZE_PLAYER_EVENT, minimize);
+    return () => window.removeEventListener(MINIMIZE_PLAYER_EVENT, minimize);
+  }, []);
+  useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow; document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector('[role="dialog"]')) setExpanded(false); };
@@ -59,7 +65,9 @@ export function PlayerBar() {
   const book = p.book; const chapters = book.chapters; const index = chapters.findIndex(c => c.id === p.chapter?.id);
   const previousChapter = index > 0 ? chapters[index - 1] : undefined; const nextChapter = index >= 0 ? chapters[index + 1] : undefined;
   const subtitle = p.isSample ? "Amostra gratuita" : p.chapter ? `Capítulo ${p.chapter.position} · ${p.chapter.title}` : "";
-  const close = () => { setExpanded(false); setPanel(null); p.close(); };
+  const close = () => { setExpanded(false); setPanel(null); comments.close(); p.close(); };
+  const chapter = p.isSample ? null : p.chapter;
+  const openComments = () => { if (chapter) comments.open({ chapterId: chapter.id, bookId: book.id, bookTitle: book.title, chapterTitle: chapter.title, position: chapter.position }); };
   const seek = (className: string) => <input aria-label="Progresso do áudio" type="range" min={0} max={p.duration || 1} step={.1} value={Math.min(p.time, p.duration || 1)} onChange={e => p.seek(Number(e.target.value))} style={fill(p.time, p.duration || 1)} className={`player-range ${className}`}/>;
   return <>
     {open ? <aside aria-label="Player de áudio" className="fixed inset-0 z-40 isolate overflow-y-auto overflow-x-hidden bg-background">
@@ -85,11 +93,12 @@ export function PlayerBar() {
             <Skip back/><PlayButton large/><Skip/>
             <Button variant="ghost" size="icon-lg" aria-label="Próximo capítulo" disabled={!nextChapter || p.busy} onClick={() => nextChapter && p.selectChapter(nextChapter.id)} className="rounded-full [&_svg]:size-5"><SkipForward className="fill-current"/></Button>
           </div>
-          <div className="grid grid-cols-5 items-center gap-1 rounded-3xl border border-foreground/10 bg-card/70 p-1.5 backdrop-blur-md">
+          <div className="grid grid-cols-6 items-center gap-0.5 rounded-3xl border border-foreground/10 bg-card/70 p-1.5 backdrop-blur-md">
             <div className="flex flex-col items-center gap-1 py-1"><Speed className="h-8 w-16 border-0 bg-transparent px-2"/><span className="text-[10px] font-semibold text-muted-foreground">Velocidade</span></div>
             <Tool label="Lista de capítulos" text="Capítulos" disabled={p.isSample} onClick={() => setPanel("chapters")}><ListMusic/></Tool>
             <Tool label="Timer para dormir" text={p.sleepAt ? formatClock(p.remainingSleep) : "Timer"} active={!!p.sleepAt} onClick={() => setPanel("timer")}><Moon/></Tool>
             <Tool label="Adicionar marcador" text="Marcar" disabled={p.isSample} onClick={() => setPanel("bookmark")}><BookmarkPlus/></Tool>
+            <Tool label="Comentários do capítulo" text="Comentar" disabled={!chapter} onClick={openComments}><MessageCircle/></Tool>
             <Tool label={animations ? "Pausar animações" : "Ativar animações"} text="Clima" active={animations} onClick={() => setAnimations(!animations)}><Sparkles/></Tool>
           </div>
           <div className="hidden items-center justify-center gap-3 sm:flex"><Volume2 className="size-4 text-muted-foreground"/><input aria-label="Volume" type="range" min={0} max={1} step={.05} value={p.volume} onChange={e => p.setVolume(Number(e.target.value))} style={fill(p.volume, 1)} className="player-range w-40"/></div>
@@ -108,6 +117,7 @@ export function PlayerBar() {
         <div className="flex shrink-0 items-center gap-1"><span className="hidden sm:block"><Skip back/></span><PlayButton/><span className="hidden sm:block"><Skip/></span></div>
         <div className="hidden min-w-0 flex-1 items-center gap-3 lg:flex"><span className="w-11 shrink-0 text-right text-[11px] tabular-nums text-muted-foreground">{formatClock(p.time)}</span>{seek("min-w-0 flex-1")}<span className="w-11 shrink-0 text-[11px] tabular-nums text-muted-foreground">{formatClock(p.duration)}</span></div>
         <div className="hidden shrink-0 items-center gap-1 md:flex"><Speed/><Button variant="ghost" size="icon" aria-label="Lista de capítulos" disabled={p.isSample} onClick={() => setPanel("chapters")}><ListMusic/></Button><Button variant="ghost" size="icon" aria-label="Timer para dormir" onClick={() => setPanel("timer")} className={p.sleepAt ? "text-primary" : ""}><Moon/></Button><Button variant="ghost" size="icon" aria-label="Adicionar marcador" disabled={p.isSample} onClick={() => setPanel("bookmark")}><BookmarkPlus/></Button></div>
+        {chapter && <Button variant="ghost" size="icon" aria-label="Comentários do capítulo" className="shrink-0" onClick={openComments}><MessageCircle/></Button>}
         <Button variant="ghost" size="icon" aria-label="Fechar player" className="shrink-0 rounded-full text-muted-foreground" onClick={close}><X/></Button>
       </div>
     </aside>}

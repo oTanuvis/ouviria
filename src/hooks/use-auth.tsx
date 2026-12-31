@@ -4,9 +4,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 
-import { ownedAvatarPath } from "@/lib/media-access";
+import { publicProfileImage } from "@/lib/profiles";
 
-type Account = { displayName: string; avatarUrl: string | null; avatarReference: string | null; isAdmin: boolean; isBlocked: boolean };
+type Account = { displayName: string; username: string | null; usernameChangedAt: string | null; joinedAt: string | null; avatarUrl: string | null; avatarReference: string | null; bannerUrl: string | null; bannerReference: string | null; showFavorites: boolean; isAdmin: boolean; isBlocked: boolean };
 
 type AuthValue = {
   user: User | null;
@@ -53,22 +53,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryFn: async (): Promise<Account> => {
       const id = userId ?? "";
       const [profile, roles, block] = await Promise.all([
-        supabase.from("profiles").select("display_name, avatar_url").eq("id", id).maybeSingle(),
+        supabase.from("profiles").select("display_name, avatar_url, username, username_changed_at, banner_url, show_favorites, created_at").eq("id", id).maybeSingle(),
         supabase.from("user_roles").select("role").eq("user_id", id),
         supabase.from("user_blocks").select("user_id").eq("user_id", id).maybeSingle(),
       ]);
       if (profile.error || roles.error || block.error) throw new Error("Não foi possível carregar sua conta");
       const avatarReference = profile.data?.avatar_url ?? null;
-      const path = ownedAvatarPath(avatarReference, id);
-      let avatarUrl = avatarReference?.startsWith("https://") ? avatarReference : null;
-      if (path) {
-        const signed = await supabase.storage.from("avatars").createSignedUrl(path, 300);
-        avatarUrl = signed.data?.signedUrl ?? null;
-      }
+      const bannerReference = profile.data?.banner_url ?? null;
       return {
         avatarReference,
         displayName: profile.data?.display_name ?? "",
-        avatarUrl,
+        avatarUrl: publicProfileImage(avatarReference, id),
+        bannerReference,
+        bannerUrl: publicProfileImage(bannerReference, id),
+        username: profile.data?.username ?? null,
+        usernameChangedAt: profile.data?.username_changed_at ?? null,
+        joinedAt: profile.data?.created_at ?? null,
+        showFavorites: profile.data?.show_favorites ?? true,
         isAdmin: (roles.data ?? []).some((r) => r.role === "admin"),
         isBlocked: !!block.data,
       };

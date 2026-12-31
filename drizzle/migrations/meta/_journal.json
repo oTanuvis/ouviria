@@ -64,6 +64,13 @@
       "when": 1798685159280,
       "tag": "0008_book_banner_image",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798687607690,
+      "tag": "0009_profiles_usernames_badges_chapter_comments",
+      "breakpoints": true
     }
   ]
 }

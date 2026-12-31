@@ -36,6 +36,34 @@ export type Database = {
         }
         Relationships: []
       }
+      badges: {
+        Row: {
+          created_at: string
+          description: string
+          icon: string
+          id: string
+          name: string
+          slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string
+          icon?: string
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          icon?: string
+          id?: string
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
       book_characters: {
         Row: {
           book_id: string
@@ -293,6 +321,66 @@ export type Database = {
         }
         Relationships: []
       }
+      chapter_comments: {
+        Row: {
+          body: string
+          book_id: string
+          chapter_id: string
+          created_at: string
+          hidden: boolean
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          book_id: string
+          chapter_id: string
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          book_id?: string
+          chapter_id?: string
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chapter_comments_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "book_listing"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chapter_comments_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chapter_comments_chapter_id_fkey"
+            columns: ["chapter_id"]
+            isOneToOne: false
+            referencedRelation: "chapters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chapter_comments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chapter_events: {
         Row: {
           chapter_id: string
@@ -508,25 +596,37 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          banner_url: string | null
           created_at: string
           display_name: string
           id: string
+          show_favorites: boolean
           updated_at: string
+          username: string | null
+          username_changed_at: string | null
         }
         ComputedFields: never
         Insert: {
           avatar_url?: string | null
+          banner_url?: string | null
           created_at?: string
           display_name?: string
           id: string
+          show_favorites?: boolean
           updated_at?: string
+          username?: string | null
+          username_changed_at?: string | null
         }
         Update: {
           avatar_url?: string | null
+          banner_url?: string | null
           created_at?: string
           display_name?: string
           id?: string
+          show_favorites?: boolean
           updated_at?: string
+          username?: string | null
+          username_changed_at?: string | null
         }
         Relationships: []
       }
@@ -686,6 +786,40 @@ export type Database = {
         }
         Relationships: []
       }
+      user_badges: {
+        Row: {
+          awarded_at: string
+          badge_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          awarded_at?: string
+          badge_id: string
+          user_id: string
+        }
+        Update: {
+          awarded_at?: string
+          badge_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_badges_badge_id_fkey"
+            columns: ["badge_id"]
+            isOneToOne: false
+            referencedRelation: "badges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_badges_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_blocks: {
         Row: {
           blocked_by: string | null
@@ -794,6 +928,7 @@ export type Database = {
         Returns: undefined
       }
       admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      generate_username: { Args: { _name: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -812,6 +947,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      username_reserved: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"

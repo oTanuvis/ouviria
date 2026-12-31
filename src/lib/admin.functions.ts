@@ -33,6 +33,12 @@ export const getAdminData = createServerFn({ method: "GET" }).middleware([requir
     const result = await query.range(from, from + 19); checked(result);
     return { section: "reviews" as const, rows: result.data ?? [], total: result.count ?? 0 };
   }
+  if (data.section === "comments") {
+    let query = db.from("chapter_comments").select("id,body,hidden,created_at,books(title),chapters(title,position),profiles(display_name,username)", { count: "exact" }).order("created_at", { ascending: false }).order("id");
+    if (q) query = query.ilike("body", `%${q}%`);
+    const result = await query.range(from, from + 19); checked(result);
+    return { section: "comments" as const, rows: result.data ?? [], total: result.count ?? 0 };
+  }
   if (data.section === "sponsors") {
     let query = db.from("sponsor_banners").select("*", { count: "exact" }).order("created_at", { ascending: false }).order("id");
     if (q) query = query.ilike("name", `%${q}%`);

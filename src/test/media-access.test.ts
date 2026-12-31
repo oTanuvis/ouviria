@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ownedAvatarPath, publicMediaReference } from "@/lib/media-access";
+import { ownedAvatarPath, profileImageOwner, publicMediaReference } from "@/lib/media-access";
 describe("public media boundary", () => {
   it("allows covers to be checked against a published book reference", () => {
     expect(publicMediaReference("covers/book.jpg")).toEqual({bucket:"covers",path:"book.jpg",reference:"/api/public/media/covers/book.jpg"});
@@ -7,8 +7,11 @@ describe("public media boundary", () => {
   it("allows samples to be checked against a published book reference", () => {
     expect(publicMediaReference("samples/book.mp3")?.bucket).toBe("samples");
   });
-  it("never admits profile photos through the public endpoint", () => {
-    expect(publicMediaReference("avatars/user/photo.jpg")).toBeNull();
+  it("lets profile images be checked against their owner's profile only", () => {
+    const owner = "11111111-2222-3333-4444-555555555555";
+    expect(publicMediaReference(`avatars/${owner}/photo.jpg`)?.bucket).toBe("avatars");
+    expect(profileImageOwner(`${owner}/photo.jpg`)).toBe(owner);
+    for (const p of ["user/photo.jpg", `${owner}/nested/photo.jpg`, `${owner}/..`, "photo.jpg"]) expect(profileImageOwner(p)).toBeNull();
   });
   it("never admits full audio through the public endpoint", () => {
     expect(publicMediaReference("audio/book/chapter.mp3")).toBeNull();

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import { Headphones, Play, Heart, Star, Clock3, Mic2, Bookmark, Trash2, ArrowLeft, Check, BookOpen, PenLine, RotateCcw } from "lucide-react";
+import { Headphones, Play, Heart, Star, Clock3, Mic2, Bookmark, Trash2, ArrowLeft, Check, BookOpen, PenLine, RotateCcw, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { getBook } from "@/lib/catalog.functions";
 import { pageMeta } from "@/lib/meta";
@@ -10,6 +10,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { usePlayer } from "@/components/player/player-provider";
 import { supabase } from "@/integrations/supabase/client";
 import { SponsorBanner } from "@/components/sponsor-banner";
+import { useComments } from "@/components/comments/comments-panel";
+import { UserAvatar } from "@/components/user-avatar";
 import { useBookProgress, useChapterProgress } from "@/hooks/use-library";
 import { listenIntent, resumePosition } from "@/lib/listening";
 import { PageError, PageNotFound } from "@/components/page-state";
@@ -37,7 +39,7 @@ function Fact({ icon, label, labelOnPhone = false, children }: { icon: ReactNode
 function Book() {
   const { slug } = Route.useParams();
   const { data: book } = useSuspenseQuery(options(slug));
-  const auth = useAuth(); const p = usePlayer(); const qc = useQueryClient();
+  const auth = useAuth(); const p = usePlayer(); const qc = useQueryClient(); const comments = useComments();
   const [rating, setRating] = useState(5); const [comment, setComment] = useState("");
   const chapterProgress = useChapterProgress(auth.user ? book.id : undefined);
   const bookProgress = useBookProgress(auth.user ? book.id : undefined);
@@ -110,11 +112,11 @@ function Book() {
           <h2 className="mb-4 text-2xl sm:text-3xl">Capítulos <span className="ml-2 font-sans text-sm text-muted-foreground">{book.chapters.length}</span></h2>
           {book.chapters.length > 0 && <div className="overflow-hidden rounded-2xl border border-border bg-card/40">{book.chapters.map(c => {
             const savedChapter = chapterProgress.data?.get(c.id); const at = resumePosition(savedChapter, c.durationSeconds); const playingNow = p.chapter?.id === c.id && !p.isSample;
-            return <div key={c.id} data-testid={`chapter-${c.id}`} className={`grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3 border-b border-border px-4 py-4 last:border-0 sm:gap-4 sm:px-5 ${playingNow ? "bg-primary/5" : ""}`}>
+            return <div key={c.id} data-testid={`chapter-${c.id}`} className={`grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-2 border-b border-border px-4 py-4 last:border-0 sm:gap-4 sm:px-5 ${playingNow ? "bg-primary/5" : ""}`}>
               <span className="text-xs tabular-nums text-muted-foreground">{String(c.position).padStart(2, "0")}</span>
               <div className="min-w-0"><h3 className="truncate font-sans text-sm">{c.title}</h3>{savedChapter?.completed ? <p className="mt-1 flex items-center gap-1 text-[11px] text-primary"><Check className="size-3"/>Concluído</p> : at > 0 ? <><p className="mt-1 text-[11px] text-primary">Você parou em {formatClock(at)}</p><div className="mt-2 h-1 overflow-hidden rounded-full bg-secondary"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, at / Math.max(1, c.durationSeconds) * 100)}%` }}/></div></> : null}</div>
               <span className="text-xs tabular-nums text-muted-foreground">{formatClock(c.durationSeconds)}</span>
-              {auth.user && <Button variant="ghost" size="icon" aria-label={`Ouvir capítulo ${c.position}`} disabled={p.busy || auth.isBlocked} onClick={() => void p.playBook(book, c.id)}><Play className="text-primary"/></Button>}
+              <div className="flex items-center"><Button variant="ghost" size="icon" aria-label={`Comentários do capítulo ${c.position}`} onClick={() => comments.open({ chapterId: c.id, bookId: book.id, bookTitle: book.title, chapterTitle: c.title, position: c.position })}><MessageCircle className="text-muted-foreground"/></Button>{auth.user && <Button variant="ghost" size="icon" aria-label={`Ouvir capítulo ${c.position}`} disabled={p.busy || auth.isBlocked} onClick={() => void p.playBook(book, c.id)}><Play className="text-primary"/></Button>}</div>
             </div>;
           })}</div>}
           {book.chapters.length === 0 && <p className="text-sm text-muted-foreground">Capítulos em preparação.</p>}
@@ -127,7 +129,7 @@ function Book() {
       <section className="min-w-0">
         <h2 className="mb-4 text-2xl sm:text-3xl">O que os ouvintes dizem</h2>
         {auth.user ? <form className="mb-6 space-y-3 rounded-2xl border border-border bg-card p-5" onSubmit={e => { e.preventDefault(); review.mutate(); }}><p className="text-xs font-semibold">Sua avaliação</p><div className="flex gap-1">{[1, 2, 3, 4, 5].map(n => <button type="button" key={n} aria-label={`${n} ${n === 1 ? "estrela" : "estrelas"}`} onClick={() => setRating(n)} className="rounded p-1 focus-visible:outline-2 focus-visible:outline-primary"><Star className={`size-6 text-star ${n <= rating ? "fill-star" : ""}`}/></button>)}</div><Textarea aria-label="Seu comentário" placeholder="O que achou desta história?" value={comment} onChange={e => setComment(e.target.value)} maxLength={2000}/><Button size="sm" disabled={review.isPending || auth.isBlocked}>Publicar avaliação</Button></form> : <p className="mb-6 rounded-2xl bg-card p-5 text-sm text-muted-foreground"><Link to="/auth" className="text-primary">Entre na sua conta</Link> para avaliar e comentar.</p>}
-        {book.reviews.length ? book.reviews.map(r => <article key={r.id} className="mb-5 border-b border-border pb-5"><div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold">{r.authorName}</span><span className="text-[10px] text-muted-foreground">{formatDate(r.createdAt)}</span></div><div className="my-2 flex gap-0.5">{[1, 2, 3, 4, 5].map(n => <Star key={n} className={`size-3 text-star ${n <= r.rating ? "fill-star" : ""}`}/>)}</div><p className="text-sm leading-6 text-muted-foreground">{r.comment || "Avaliação sem comentário."}</p></article>) : <p className="text-sm text-muted-foreground">Seja o primeiro a avaliar esta história.</p>}
+        {book.reviews.length ? book.reviews.map(r => <article key={r.id} className="mb-5 border-b border-border pb-5"><div className="flex items-center justify-between gap-2">{r.authorUsername ? <Link to="/u/$username" params={{ username: r.authorUsername }} className="flex min-w-0 items-center gap-2 text-xs font-semibold hover:text-primary"><UserAvatar name={r.authorName} url={r.authorAvatar} className="size-6 text-[10px]"/><span className="truncate">{r.authorName}</span></Link> : <span className="text-xs font-semibold">{r.authorName}</span>}<span className="text-[10px] text-muted-foreground">{formatDate(r.createdAt)}</span></div><div className="my-2 flex gap-0.5">{[1, 2, 3, 4, 5].map(n => <Star key={n} className={`size-3 text-star ${n <= r.rating ? "fill-star" : ""}`}/>)}</div><p className="text-sm leading-6 text-muted-foreground">{r.comment || "Avaliação sem comentário."}</p></article>) : <p className="text-sm text-muted-foreground">Seja o primeiro a avaliar esta história.</p>}
       </section>
     </div>
   </>;

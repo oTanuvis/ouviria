@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { publicBookColumns, publicMediaReference } from "@/lib/media-access";
+import { profileImageOwner, publicBookColumns, publicMediaReference } from "@/lib/media-access";
 
 export const Route = createFileRoute("/api/public/media/$")({
   server: {
@@ -16,6 +16,15 @@ export const Route = createFileRoute("/api/public/media/$")({
         if (media.bucket === "sponsors") {
           const linked = await supabasePublic.from("sponsor_banners").select("id").eq("active", true).eq("image_path", media.path).limit(1).maybeSingle();
           allowed = !linked.error && !!linked.data;
+        } else if (media.bucket === "avatars") {
+          // A profile image is public only while its owner's profile shows that exact file
+          // as photo or banner; every other file in the folder stays private.
+          const owner = profileImageOwner(media.path);
+          if (owner) {
+            const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+            const profile = await supabaseAdmin.from("profiles").select("avatar_url, banner_url").eq("id", owner).maybeSingle();
+            allowed = !profile.error && !!profile.data && (profile.data.avatar_url === media.reference || profile.data.banner_url === media.reference);
+          }
         } else {
           // A cover file may be a book's cover or its page banner; each is matched exactly.
           for (const column of publicBookColumns(media.bucket)) {

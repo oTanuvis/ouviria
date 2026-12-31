@@ -1,9 +1,9 @@
-/** Only deliberately public media (catalog covers, samples and sponsor banners) can pass the public endpoint. */
-export function publicMediaReference(splat: string): { bucket: "covers" | "samples" | "sponsors"; path: string; reference: string } | null {
+/** Only deliberately public media (catalog covers, samples, sponsor banners and profile images) can pass the public endpoint. */
+export function publicMediaReference(splat: string): { bucket: "covers" | "samples" | "sponsors" | "avatars"; path: string; reference: string } | null {
   const parts = splat.split("/");
   const bucket = parts[0];
   const path = parts.slice(1).join("/");
-  if ((bucket !== "covers" && bucket !== "samples" && bucket !== "sponsors") || !path || parts.some(p => !p || p === "." || p === "..") || /[\\?#%]/.test(path)) return null;
+  if ((bucket !== "covers" && bucket !== "samples" && bucket !== "sponsors" && bucket !== "avatars") || !path || parts.some(p => !p || p === "." || p === "..") || /[\\?#%]/.test(path)) return null;
   return { bucket, path, reference: `/api/public/media/${bucket}/${path}` };
 }
 
@@ -19,4 +19,12 @@ export function ownedAvatarPath(reference: string | null, userId: string): strin
   const parts = path.split("/");
   if (parts[0] !== userId || parts.length < 2 || parts.some(p => !p || p === "." || p === "..") || /[\\?#%]/.test(path)) return null;
   return path;
+}
+
+/** Owner of a profile image path (`<user id>/<file>`); null for any other shape, so nested or foreign paths never match. */
+export function profileImageOwner(path: string): string | null {
+  const parts = path.split("/");
+  const owner = parts[0] ?? "";
+  if (parts.length !== 2 || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(owner) || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/.test(parts[1] ?? "")) return null;
+  return owner;
 }

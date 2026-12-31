@@ -29,6 +29,7 @@ export type ReviewInfo = {
   createdAt: string;
   authorName: string;
   authorAvatar: string | null;
+  authorUsername: string | null;
 };
 
 export type BookDetail = BookSummary & {

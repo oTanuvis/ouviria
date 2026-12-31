@@ -9,7 +9,7 @@ import {
   type HomeData,
 } from "./catalog-types";
 
-const LIST_COLS =
+export const LIST_COLS =
   "id, slug, title, cover_url, duration_seconds, rating_avg, rating_count, author_name, narrator_name, category_name" as const;
 const DETAIL_COLS =
   "id, slug, title, cover_url, duration_seconds, rating_avg, rating_count, author_name, narrator_name, category_name, category_slug, synopsis, sample_url, banner_url" as const;
@@ -27,7 +27,7 @@ type ListRow = {
   category_name: string | null;
 };
 
-function toSummary(r: ListRow): BookSummary {
+export function toSummary(r: ListRow): BookSummary {
   return {
     id: r.id ?? "",
     slug: r.slug ?? "",
@@ -166,16 +166,9 @@ export async function fetchBook(slug: string): Promise<BookDetail | null> {
     throw new Error("Não foi possível carregar o livro");
   }
 
-  // Preserve the names on deliberately public reviews without exposing the profile
-  // directory or private photos. IDs come only from visible reviews of this book.
-  const reviewerNames = new Map<string, string>();
-  const reviewerIds = [...new Set(reviewsRes.data.map(r => r.user_id))];
-  if (reviewerIds.length) {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const names = await supabaseAdmin.from("profiles").select("id, display_name").in("id", reviewerIds);
-    if (names.error) throw new Error("Não foi possível carregar as avaliações");
-    for (const name of names.data) reviewerNames.set(name.id, name.display_name);
-  }
+  // Names and photos of the people behind visible reviews of this book only.
+  const { fetchAuthors } = await import("./profiles.server");
+  const reviewers = await fetchAuthors(reviewsRes.data.map(r => r.user_id));
 
   return {
     ...toSummary(book),
@@ -196,8 +189,9 @@ export async function fetchBook(slug: string): Promise<BookDetail | null> {
       rating: r.rating,
       comment: r.comment,
       createdAt: r.created_at,
-      authorName: reviewerNames.get(r.user_id) || "Ouvinte",
-      authorAvatar: null,
+      authorName: reviewers.get(r.user_id)?.displayName ?? "Ouvinte",
+      authorAvatar: reviewers.get(r.user_id)?.avatarUrl ?? null,
+      authorUsername: reviewers.get(r.user_id)?.username ?? null,
     })),
   };
 }
