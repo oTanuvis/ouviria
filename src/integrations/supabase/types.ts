@@ -185,6 +185,7 @@ export type Database = {
       books: {
         Row: {
           author_id: string | null
+          banner_url: string | null
           category_id: string | null
           cover_url: string | null
           created_at: string
@@ -206,6 +207,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           author_id?: string | null
+          banner_url?: string | null
           category_id?: string | null
           cover_url?: string | null
           created_at?: string
@@ -226,6 +228,7 @@ export type Database = {
         }
         Update: {
           author_id?: string | null
+          banner_url?: string | null
           category_id?: string | null
           cover_url?: string | null
           created_at?: string
@@ -738,6 +741,7 @@ export type Database = {
         Row: {
           author_id: string | null
           author_name: string | null
+          banner_url: string | null
           category_id: string | null
           category_name: string | null
           category_slug: string | null

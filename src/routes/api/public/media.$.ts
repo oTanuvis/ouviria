@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { publicMediaReference } from "@/lib/media-access";
+import { publicBookColumns, publicMediaReference } from "@/lib/media-access";
 
 export const Route = createFileRoute("/api/public/media/$")({
   server: {
@@ -12,10 +12,19 @@ export const Route = createFileRoute("/api/public/media/$")({
         // Verify a published book references this exact file before privileged signing.
         // Never authorize by bucket alone: drafts, unlinked files and avatars stay private.
         // Sponsor images are public only while an active banner uses that exact file.
-        const linked = media.bucket === "sponsors"
-          ? await supabasePublic.from("sponsor_banners").select("id").eq("active", true).eq("image_path", media.path).limit(1).maybeSingle()
-          : await supabasePublic.from("books").select("id").eq("status", "published").eq(media.bucket === "covers" ? "cover_url" : "sample_url", media.reference).limit(1).maybeSingle();
-        if (linked.error || !linked.data) return new Response("Not found", { status: 404 });
+        let allowed = false;
+        if (media.bucket === "sponsors") {
+          const linked = await supabasePublic.from("sponsor_banners").select("id").eq("active", true).eq("image_path", media.path).limit(1).maybeSingle();
+          allowed = !linked.error && !!linked.data;
+        } else {
+          // A cover file may be a book's cover or its page banner; each is matched exactly.
+          for (const column of publicBookColumns(media.bucket)) {
+            const linked = await supabasePublic.from("books").select("id").eq("status", "published").eq(column, media.reference).limit(1).maybeSingle();
+            if (linked.error) break;
+            if (linked.data) { allowed = true; break; }
+          }
+        }
+        if (!allowed) return new Response("Not found", { status: 404 });
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data, error } = await supabaseAdmin.storage.from(media.bucket).createSignedUrl(media.path, 300);
         if (error || !data?.signedUrl) return new Response("Not found", { status: 404 });

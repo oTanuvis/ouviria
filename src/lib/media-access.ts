@@ -7,6 +7,11 @@ export function publicMediaReference(splat: string): { bucket: "covers" | "sampl
   return { bucket, path, reference: `/api/public/media/${bucket}/${path}` };
 }
 
+/** Book columns that may publish a file of that folder: a cover file can be the cover or the page banner. */
+export function publicBookColumns(bucket: "covers" | "samples"): readonly ("cover_url" | "banner_url" | "sample_url")[] {
+  return bucket === "covers" ? ["cover_url", "banner_url"] : ["sample_url"];
+}
+
 /** Stored photo references are not signed URLs; only the owner signs their file. */
 export function ownedAvatarPath(reference: string | null, userId: string): string | null {
   if (!reference?.startsWith("/api/public/media/avatars/")) return null;

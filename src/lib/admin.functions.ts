@@ -52,10 +52,12 @@ export const getAdminBook = createServerFn({ method: "GET" }).middleware([requir
   const categories = checked(await db.from("categories").select("id,name").order("name").limit(200));
   const authors = checked(await db.from("authors").select("id,name").order("name").limit(200));
   const narrators = checked(await db.from("narrators").select("id,name").order("name").limit(200));
-  const cover = book?.cover_url?.startsWith("/api/public/media/covers/") ? book.cover_url.slice("/api/public/media/covers/".length) : null;
-  const signed = cover ? await db.storage.from("covers").createSignedUrl(cover, 300) : null;
-  let coverPreview = signed?.data?.signedUrl ?? null;
-  if (coverPreview) { const url = new URL(coverPreview); const base = import.meta.env["VITE_SUPABASE_URL"] as string | undefined; if (base) { const b = new URL(base); url.host = b.host; url.protocol = b.protocol; } coverPreview = url.toString(); }
-  return { book, chapters: chapters ?? [], categories: categories ?? [], authors: authors ?? [], narrators: narrators ?? [], coverPreview };
+  const preview = async (reference: string | null | undefined) => {
+    const path = reference?.startsWith("/api/public/media/covers/") ? reference.slice("/api/public/media/covers/".length) : null;
+    const signed = path ? await db.storage.from("covers").createSignedUrl(path, 300) : null;
+    return signed?.data?.signedUrl ? browserStorageUrl(signed.data.signedUrl) : null;
+  };
+  const [coverPreview, bannerPreview] = await Promise.all([preview(book?.cover_url), preview(book?.banner_url)]);
+  return { book, chapters: chapters ?? [], categories: categories ?? [], authors: authors ?? [], narrators: narrators ?? [], coverPreview, bannerPreview };
 });
 export const adminAction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(d => adminActionSchema.parse(d)).handler(async ({ data, context }) => performAdminAction(context.supabase, context.userId, data));

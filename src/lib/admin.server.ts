@@ -14,11 +14,17 @@ export async function performAdminAction(client: SupabaseClient<Database>, userI
   await verifyAdmin(client, userId);
   switch (data.action) {
     case "saveBook": {
-      const existing = checked(await client.from("books").select("cover_url,sample_url").eq("id", data.id).maybeSingle());
+      const existing = checked(await client.from("books").select("cover_url,sample_url,banner_url").eq("id", data.id).maybeSingle());
       if (data.cover_url !== existing?.cover_url) assertMediaPath(data.cover_url, "covers", data.id);
       if (data.sample_url !== existing?.sample_url) assertMediaPath(data.sample_url, "samples", data.id);
+      // The banner lives in the book's own cover folder, so it can only belong to this book.
+      if (data.banner_url !== existing?.banner_url) assertMediaPath(data.banner_url, "covers", data.id);
       const { action: _, ...book } = data;
-      checked(await client.from("books").upsert(book)); break;
+      checked(await client.from("books").upsert(book));
+      const oldBanner = existing?.banner_url;
+      const prefix = "/api/public/media/covers/";
+      if (oldBanner && oldBanner !== data.banner_url && oldBanner !== data.cover_url && oldBanner.startsWith(prefix)) await client.storage.from("covers").remove([oldBanner.slice(prefix.length)]);
+      break;
     }
     case "bookStatus": checked(await client.from("books").update({ status: data.status, published_at: data.status === "published" ? new Date().toISOString() : null }).eq("id", data.id)); break;
     case "deleteBook": checked(await client.from("books").delete().eq("id", data.id)); break;

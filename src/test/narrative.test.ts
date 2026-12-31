@@ -46,3 +46,17 @@ describe("sponsor banners", () => {
   it("serves banner images through the public media address", () => expect(publicMediaReference("sponsors/abc/banner.png")?.bucket).toBe("sponsors"));
   it("ties a banner image to its own banner folder", () => { expect(() => assertSponsorImage("b1/banner.png", "b1")).not.toThrow(); expect(() => assertSponsorImage("b2/banner.png", "b1")).toThrow(); expect(() => assertSponsorImage("b1/../x.png", "b1")).toThrow(); });
 });
+
+import { listenIntent } from "@/lib/listening";
+import { publicBookColumns } from "@/lib/media-access";
+import { assertMediaPath } from "@/lib/admin-schema";
+describe("main button on the book page", () => {
+  it("starts the book for someone who never listened", () => { expect(listenIntent(null, "c1")).toBe("start"); expect(listenIntent({ chapterId: "c1", position: 2, completed: false }, "c1")).toBe("start"); });
+  it("continues when the listener has real progress", () => { expect(listenIntent({ chapterId: "c1", position: 190, completed: false }, "c1")).toBe("continue"); expect(listenIntent({ chapterId: "c2", position: 0, completed: false }, "c1")).toBe("continue"); });
+  it("offers to listen again after the book is finished", () => expect(listenIntent({ chapterId: "c9", position: 600, completed: true }, "c1")).toBe("again"));
+});
+describe("book page banner", () => {
+  const book = "20000000-0000-0000-0000-000000000001";
+  it("is published only as a cover or banner of a book, never as a sample", () => { expect(publicBookColumns("covers")).toEqual(["cover_url", "banner_url"]); expect(publicBookColumns("samples")).toEqual(["sample_url"]); });
+  it("belongs only to its own book", () => { expect(() => assertMediaPath(`/api/public/media/covers/${book}/banner.jpg`, "covers", book)).not.toThrow(); expect(() => assertMediaPath("/api/public/media/covers/20000000-0000-0000-0000-000000000002/banner.jpg", "covers", book)).toThrow(); expect(() => assertMediaPath(null, "covers", book)).not.toThrow(); });
+});

@@ -57,6 +57,13 @@
       "when": 1798681460998,
       "tag": "0007_sponsor_policy_and_progress_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798685159280,
+      "tag": "0008_book_banner_image",
+      "breakpoints": true
     }
   ]
 }

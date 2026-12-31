@@ -12,7 +12,7 @@ import {
 const LIST_COLS =
   "id, slug, title, cover_url, duration_seconds, rating_avg, rating_count, author_name, narrator_name, category_name" as const;
 const DETAIL_COLS =
-  "id, slug, title, cover_url, duration_seconds, rating_avg, rating_count, author_name, narrator_name, category_name, category_slug, synopsis, sample_url" as const;
+  "id, slug, title, cover_url, duration_seconds, rating_avg, rating_count, author_name, narrator_name, category_name, category_slug, synopsis, sample_url, banner_url" as const;
 
 type ListRow = {
   id: string | null;
@@ -179,6 +179,7 @@ export async function fetchBook(slug: string): Promise<BookDetail | null> {
 
   return {
     ...toSummary(book),
+    bannerUrl: book.banner_url,
     synopsis: book.synopsis ?? "",
     sampleUrl: book.sample_url,
     categorySlug: book.category_slug ?? "",

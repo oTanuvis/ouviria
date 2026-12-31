@@ -34,3 +34,8 @@
 - [x] Guardar e retomar o ponto de parada de cada capítulo.
 - [x] Banners de patrocínio geridos no painel.
 - [x] Testes no navegador (computador e celular).
+
+## Página do audiolivro com banner
+- [x] Campo opcional de banner por livro no painel, com a capa como reserva.
+- [x] Novo visual da página do livro para celular e computador.
+- [x] Testes no navegador com e sem banner.

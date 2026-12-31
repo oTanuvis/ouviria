@@ -30,16 +30,17 @@ function ReferenceSelect({ label, value, options, onChange }: { label: string; v
 function BookForm({ id, data, onBack, onEditChapter }: { id: string; data: BookData; onBack: () => void; onEditChapter: (id: string) => void }) {
   const [title, setTitle] = useState(data.book?.title ?? ""); const [slug, setSlug] = useState(data.book?.slug ?? "");
   const [synopsis, setSynopsis] = useState(data.book?.synopsis ?? ""); const [author, setAuthor] = useState(data.book?.author_id ?? null); const [narrator, setNarrator] = useState(data.book?.narrator_id ?? null); const [category, setCategory] = useState(data.book?.category_id ?? null); const [featured, setFeatured] = useState(data.book?.featured ?? false);
-  const [cover, setCover] = useState<File | null>(null); const [sample, setSample] = useState<File | null>(null); const [busy, setBusy] = useState(false);
+  const [cover, setCover] = useState<File | null>(null); const [sample, setSample] = useState<File | null>(null); const [banner, setBanner] = useState<File | null>(null); const [removeBanner, setRemoveBanner] = useState(false); const [busy, setBusy] = useState(false);
   const mutation = useAdminAction();
   async function save() {
     setBusy(true); const uploaded: Awaited<ReturnType<typeof uploadMedia>>[] = [];
     try {
-      let cover_url = data.book?.cover_url ?? null; let sample_url = data.book?.sample_url ?? null;
+      let cover_url = data.book?.cover_url ?? null; let sample_url = data.book?.sample_url ?? null; let banner_url = removeBanner ? null : data.book?.banner_url ?? null;
       if (cover) { const result = await uploadMedia(cover, "covers", id); uploaded.push(result); cover_url = result.reference; }
       if (sample) { const result = await uploadMedia(sample, "samples", id); uploaded.push(result); sample_url = result.reference; }
-      await mutation.mutateAsync({ action: "saveBook", id, title, slug: slug || slugify(title), synopsis, author_id: author, narrator_id: narrator, category_id: category, featured, cover_url, sample_url });
-      setCover(null); setSample(null);
+      if (banner && !removeBanner) { const result = await uploadMedia(banner, "covers", id); uploaded.push(result); banner_url = result.reference; }
+      await mutation.mutateAsync({ action: "saveBook", id, title, slug: slug || slugify(title), synopsis, author_id: author, narrator_id: narrator, category_id: category, featured, cover_url, sample_url, banner_url });
+      setCover(null); setSample(null); setBanner(null); setRemoveBanner(false);
     } catch (error) { for (const file of uploaded) await supabase.storage.from(file.bucket).remove([file.path]); if (!mutation.isError) toast.error(error instanceof Error ? error.message : "Não foi possível salvar."); }
     finally { setBusy(false); }
   }
@@ -49,6 +50,7 @@ function BookForm({ id, data, onBack, onEditChapter }: { id: string; data: BookD
       <div className="space-y-2"><Label htmlFor="book-synopsis">Sinopse</Label><Textarea id="book-synopsis" rows={5} value={synopsis} onChange={e => setSynopsis(e.target.value)}/></div>
       <div className="grid gap-5 sm:grid-cols-3"><ReferenceSelect label="Autor" value={author} options={data.authors} onChange={setAuthor}/><ReferenceSelect label="Narrador" value={narrator} options={data.narrators} onChange={setNarrator}/><ReferenceSelect label="Categoria" value={category} options={data.categories} onChange={setCategory}/></div>
       <div className="grid gap-5 sm:grid-cols-2"><div className="space-y-2"><Label htmlFor="book-cover">Capa (até 10 MB)</Label>{data.coverPreview && <img src={data.coverPreview} alt="Capa atual" className="h-32 w-24 rounded-lg object-cover"/>}<Input id="book-cover" type="file" accept="image/*" onChange={e => setCover(e.target.files?.[0] ?? null)}/>{data.book?.cover_url && <p className="text-xs text-muted-foreground">Já existe uma capa. Envie outra para substituir.</p>}</div><div className="space-y-2"><Label htmlFor="book-sample">Amostra de áudio (até 50 MB)</Label><Input id="book-sample" type="file" accept="audio/*" onChange={e => setSample(e.target.files?.[0] ?? null)}/>{data.book?.sample_url && <p className="text-xs text-muted-foreground">Amostra já cadastrada.</p>}</div></div>
+      <div className="space-y-2"><Label htmlFor="book-banner">Banner da página do livro (opcional, até 10 MB)</Label>{data.bannerPreview && !removeBanner && <img src={data.bannerPreview} alt="Banner atual" className="aspect-video w-full max-w-sm rounded-lg object-cover"/>}<Input id="book-banner" type="file" accept="image/*" disabled={removeBanner} onChange={e => setBanner(e.target.files?.[0] ?? null)}/><p className="text-xs text-muted-foreground">Imagem larga, como 1920 × 1080, com o assunto principal no centro. Sem banner, a capa do livro é usada como fundo.</p>{data.book?.banner_url && <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={removeBanner} onChange={e => setRemoveBanner(e.target.checked)}/>Remover o banner e voltar a usar a capa</label>}</div>
       <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={featured} onChange={e => setFeatured(e.target.checked)}/>Destacar na página inicial</label>
       <div><Button type="submit" disabled={busy || mutation.isPending}><Upload className="size-4"/>{busy ? "Salvando…" : "Salvar livro"}</Button></div>
     </form>

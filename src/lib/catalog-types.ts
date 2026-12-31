@@ -32,6 +32,8 @@ export type ReviewInfo = {
 };
 
 export type BookDetail = BookSummary & {
+  /** Optional wide image for the book page; the cover is the fallback. */
+  bannerUrl: string | null;
   synopsis: string;
   sampleUrl: string | null;
   categorySlug: string;
