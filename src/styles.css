@@ -75,54 +75,111 @@
   --color-star: var(--star);
   --color-surface: var(--surface);
   --color-primary-glow: var(--primary-glow);
+  --color-primary-text: var(--primary-text);
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Fraunces", ui-serif, Georgia, serif;
 }
 
-/* Ouviria is dark-only: the tokens below are the single theme. */
+/* Official palettes: shared structure, restrained forest and garden tones. */
 :root {
   color-scheme: dark;
   --radius: 0.875rem;
-  --background: oklch(0.165 0.018 285);
-  --foreground: oklch(0.96 0.01 95);
-  --card: oklch(0.21 0.022 285);
-  --card-foreground: oklch(0.96 0.01 95);
-  --popover: oklch(0.23 0.024 285);
-  --popover-foreground: oklch(0.96 0.01 95);
-  --primary: oklch(0.84 0.16 165);
-  --primary-foreground: oklch(0.19 0.035 180);
-  --primary-glow: oklch(0.8 0.13 205);
-  --secondary: oklch(0.27 0.028 285);
-  --secondary-foreground: oklch(0.96 0.01 95);
-  --muted: oklch(0.245 0.022 285);
-  --muted-foreground: oklch(0.73 0.022 285);
-  --accent: oklch(0.31 0.045 290);
-  --accent-foreground: oklch(0.97 0.01 95);
-  --destructive: oklch(0.68 0.2 22);
-  --destructive-foreground: oklch(0.98 0.005 95);
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.84 0.16 165);
-  --star: oklch(0.85 0.15 85);
-  --surface: oklch(0.19 0.02 285);
-  --chart-1: oklch(0.84 0.16 165);
-  --chart-2: oklch(0.8 0.13 205);
-  --chart-3: oklch(0.85 0.15 85);
-  --chart-4: oklch(0.7 0.18 300);
-  --chart-5: oklch(0.7 0.19 20);
-  --sidebar: oklch(0.19 0.02 285);
-  --sidebar-foreground: oklch(0.96 0.01 95);
-  --sidebar-primary: oklch(0.84 0.16 165);
-  --sidebar-primary-foreground: oklch(0.19 0.035 180);
-  --sidebar-accent: oklch(0.27 0.028 285);
-  --sidebar-accent-foreground: oklch(0.96 0.01 95);
-  --sidebar-border: oklch(1 0 0 / 9%);
-  --sidebar-ring: oklch(0.84 0.16 165);
-  --gradient-primary: linear-gradient(135deg, var(--primary), var(--primary-glow));
-  --gradient-hero: radial-gradient(120% 90% at 85% 0%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 60%),
-    radial-gradient(90% 80% at 0% 100%, color-mix(in oklab, oklch(0.6 0.2 300) 22%, transparent), transparent 60%);
-  --shadow-glow: 0 18px 50px -18px color-mix(in oklab, var(--primary) 55%, transparent);
-  --shadow-cover: 0 24px 50px -20px oklch(0 0 0 / 70%);
+  --background: oklch(0.220077 0.009464 159.2095);
+  --foreground: oklch(0.955176 0.010648 112.3707);
+  --card: oklch(0.311192 0.021544 155.7669);
+  --popover: oklch(0.362662 0.027371 148.9921);
+  --primary: oklch(0.708308 0.061836 134.4469);
+  --primary-foreground: oklch(0.220077 0.009464 159.2095);
+  --secondary: oklch(0.270078 0.016783 155.9308);
+  --muted: oklch(0.270078 0.016783 155.9308);
+  --muted-foreground: oklch(0.743142 0.026257 137.8243);
+  --accent: oklch(0.362662 0.027371 148.9921);
+  --border: oklch(0.389128 0.026934 149.0806);
+  --surface: oklch(0.270078 0.016783 155.9308);
+  --primary-glow: oklch(0.601413 0.060378 140.9348);
+  --primary-text: oklch(0.708308 0.061836 134.4469);
+  --destructive: oklch(0.755350 0.093787 29.3028);
+  --destructive-foreground: oklch(0.220077 0.009464 159.2095);
+  --star: oklch(0.761191 0.077304 90.6332);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --input: var(--border);
+  --ring: var(--primary-text);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --google-background: var(--card);
+  --google-foreground: var(--foreground);
+  --google-border: var(--border);
+  --wave-color: var(--muted-foreground);
+  --wave-progress: var(--primary-text);
+  --wave-cursor: var(--foreground);
+  --chart-1: var(--primary);
+  --chart-2: var(--primary-glow);
+  --chart-3: var(--star);
+  --chart-4: var(--muted-foreground);
+  --chart-5: var(--destructive);
+  --gradient-primary: linear-gradient(var(--primary), var(--primary));
+  --gradient-hero: none;
+  --shadow-glow: none;
+  --shadow-cover: 0 12px 28px -14px oklch(0 0 0 / 36%);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: oklch(0.953651 0.011061 123.4596);
+  --foreground: oklch(0.307414 0.023176 147.4521);
+  --card: oklch(0.919048 0.018905 130.1895);
+  --popover: oklch(0.919048 0.018905 130.1895);
+  --primary: oklch(0.601413 0.060378 140.9348);
+  --primary-foreground: oklch(0.204674 0.022948 147.2492);
+  --secondary: oklch(0.876014 0.025378 132.1450);
+  --muted: oklch(0.919048 0.018905 130.1895);
+  --muted-foreground: oklch(0.501344 0.036675 139.4324);
+  --accent: oklch(0.876014 0.025378 132.1450);
+  --border: oklch(0.803388 0.034030 133.9834);
+  --surface: oklch(0.933221 0.015576 126.8280);
+  --primary-glow: oklch(0.601413 0.060378 140.9348);
+  --primary-text: oklch(0.469792 0.057868 140.5090);
+  --destructive: oklch(0.501181 0.134189 30.0015);
+  --destructive-foreground: oklch(0.953651 0.011061 123.4596);
+  --star: oklch(0.510638 0.078845 86.5900);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --input: var(--border);
+  --ring: var(--primary-text);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --google-background: var(--card);
+  --google-foreground: var(--foreground);
+  --google-border: var(--border);
+  --wave-color: var(--muted-foreground);
+  --wave-progress: var(--primary-text);
+  --wave-cursor: var(--foreground);
+  --chart-1: var(--primary);
+  --chart-2: var(--primary-glow);
+  --chart-3: var(--star);
+  --chart-4: var(--muted-foreground);
+  --chart-5: var(--destructive);
+  --gradient-primary: linear-gradient(var(--primary), var(--primary));
+  --gradient-hero: none;
+  --shadow-glow: none;
+  --shadow-cover: 0 12px 28px -14px oklch(0 0 0 / 16%);
 }
 
 @layer base {
@@ -165,11 +222,6 @@
     display: none;
   }
 }
-:root {
-  --google-background: oklch(0.187 0.002 286);
-  --google-border: oklch(0.65 0.008 130);
-  --google-foreground: oklch(0.918 0 0);
-}
 .google-button {
   background: var(--google-background);
   border-color: var(--google-border);
@@ -207,7 +259,7 @@
 .player-range::-webkit-slider-thumb { appearance:none; width:14px; height:14px; margin-top:-5px; border-radius:50%; background:var(--foreground); box-shadow:0 2px 8px oklch(0 0 0 / 50%); }
 .player-range::-moz-range-thumb { width:14px; height:14px; border:0; border-radius:50%; background:var(--foreground); box-shadow:0 2px 8px oklch(0 0 0 / 50%); }
 .player-range:focus-visible { outline:2px solid var(--ring); outline-offset:4px; border-radius:999px; }
-.player-backdrop { position:absolute; inset:-10%; z-index:0; background-size:cover; background-position:center; filter:blur(60px) saturate(1.2); opacity:.32; pointer-events:none; }
+.player-backdrop { position:absolute; inset:-10%; z-index:0; background-size:cover; background-position:center; filter:blur(60px) saturate(.65); opacity:.20; pointer-events:none; }
 .player-veil { position:absolute; inset:0; z-index:0; pointer-events:none; background:linear-gradient(to bottom,color-mix(in oklab,var(--background) 55%,transparent),var(--background) 92%); }
 .player-rise { animation:player-rise .28s ease-out both; }
 @keyframes player-rise { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
@@ -220,3 +272,11 @@
 @media (min-width:1024px) { .book-hero-veil { background:
   linear-gradient(to top,var(--background) 0%,color-mix(in oklab,var(--background) 82%,transparent) 28%,color-mix(in oklab,var(--background) 38%,transparent) 68%,color-mix(in oklab,var(--background) 50%,transparent) 100%),
   linear-gradient(to right,color-mix(in oklab,var(--background) 78%,transparent),transparent 72%); } }
+
+/* Keep brand visibility in sync even before the application hydrates. */
+.theme-light-logo { display:none; }
+:root[data-theme="light"] .theme-dark-logo { display:none; }
+:root[data-theme="light"] .theme-light-logo { display:block; }
+/* Text accents need more contrast than large, filled controls in Soft Garden. */
+.text-primary, .hover\:text-primary:hover, .focus\:text-primary:focus { color:var(--primary-text); }
+@utility placeholder-primary { &::placeholder { color:var(--primary-text); } }

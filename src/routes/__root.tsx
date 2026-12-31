@@ -13,7 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import { AuthProvider } from "@/hooks/use-auth";
 import { PlayerProvider } from "@/components/player/player-provider";
 import { SiteShell } from "@/components/site-shell";
-import { Toaster } from "@/components/ui/sonner";
+import { ThemeProvider, themeBootScript } from "@/components/theme-provider";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -111,8 +111,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" data-theme="dark" className="dark" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <HeadContent />
       </head>
       <body>
@@ -128,7 +129,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider><PlayerProvider><SiteShell><Outlet /></SiteShell><Toaster theme="dark" position="top-center" /></PlayerProvider></AuthProvider>
+      <ThemeProvider><AuthProvider><PlayerProvider><SiteShell><Outlet /></SiteShell></PlayerProvider></AuthProvider></ThemeProvider>
     </QueryClientProvider>
   );
 }

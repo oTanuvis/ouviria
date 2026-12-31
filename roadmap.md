@@ -39,3 +39,8 @@
 - [x] Campo opcional de banner por livro no painel, com a capa como reserva.
 - [x] Novo visual da página do livro para celular e computador.
 - [x] Testes no navegador com e sem banner.
+
+## Temas oficiais
+- [x] Paletas centralizadas e redução de brilho.
+- [x] Seletor persistente e logo adaptada.
+- [x] Revisão de páginas, menus e player nos dois temas e tamanhos de tela.

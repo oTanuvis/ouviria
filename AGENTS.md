@@ -38,3 +38,6 @@ use the editor.
 ## Narrative timeline
 - Keep chapter events and book-owned characters/environments in Lovable Cloud, enforce same-book references and interval bounds, and derive visual state from actual audio time without a second audio source.
 - Validate identifiers with the PostgreSQL UUID syntax, not RFC version restrictions, because existing catalogue IDs use non-versioned UUIDs.
+
+## Visual themes
+- Centralize theme colors in src/styles.css; apply the saved visual preference before painting and keep logos and canvas colors synchronized without recreating the audio player.

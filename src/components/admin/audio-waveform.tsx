@@ -17,9 +17,12 @@ export function AudioWaveform({ url, onRange, onTime }: { url: string; onRange: 
       const [{ default: Wave }, { default: Regions }] = await Promise.all([import("wavesurfer.js"), import("wavesurfer.js/dist/plugins/regions.esm.js")]);
       if (disposed || !container.current) return;
       const regions = Regions.create();
-      const w = Wave.create({ container: container.current, url: source.current, height: 140, waveColor: "#526b74", progressColor: "#38ddac", cursorColor: "#efffff", barWidth: 2, barGap: 2, normalize: true, autoScroll: true, plugins: [regions] });
+      const colors = () => { const css = getComputedStyle(document.documentElement); return { waveColor: css.getPropertyValue("--muted-foreground").trim(), progressColor: css.getPropertyValue("--primary-text").trim(), cursorColor: css.getPropertyValue("--foreground").trim() }; };
+      const w = Wave.create({ container: container.current, url: source.current, height: 140, ...colors(), barWidth: 2, barGap: 2, normalize: true, autoScroll: true, plugins: [regions] });
       wave.current = w;
-      w.on("ready", d => { if (disposed) return; setReady(true); setDuration(d); regions.enableDragSelection({ color: "rgba(56,221,172,.18)" }); });
+      const observer = new MutationObserver(() => w.setOptions(colors()));
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      w.on("ready", d => { if (disposed) return; setReady(true); setDuration(d); regions.enableDragSelection({ color: "color-mix(in oklab, var(--primary) 18%, transparent)" }); });
       w.on("timeupdate", t => { setTime(t); callbacks.current.onTime(t); });
       w.on("play", () => setPlaying(true)); w.on("pause", () => setPlaying(false));
       w.on("error", () => { if (!disposed) setError("Não foi possível carregar as ondas. Tente reabrir o editor."); });
@@ -28,7 +31,7 @@ export function AudioWaveform({ url, onRange, onTime }: { url: string; onRange: 
       const el = container.current;
       const wheel = (event: WheelEvent) => { event.preventDefault(); if (event.shiftKey) w.setScroll(w.getScroll() + event.deltaY + event.deltaX); else { const dy = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1); zoomBy(Math.exp(-dy * 0.0015), (event.clientX - el.getBoundingClientRect().left) / el.clientWidth); } };
       el.addEventListener("wheel", wheel, { passive: false });
-      destroy = () => { el.removeEventListener("wheel", wheel); w.destroy(); wave.current = null; };
+      destroy = () => { observer.disconnect(); el.removeEventListener("wheel", wheel); w.destroy(); wave.current = null; };
     })().catch(() => { if (!disposed) setError("Não foi possível abrir o áudio."); });
     return () => { disposed = true; destroy?.(); };
   }, [audioPath]);
