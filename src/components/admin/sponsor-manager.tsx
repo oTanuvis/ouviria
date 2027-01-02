@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 export type SponsorRow = { id: string; name: string; link_url: string; image_path: string; image_width: number; image_height: number; placement: string; active: boolean; preview: string | null };
 const placementLabel = (id: string) => SPONSOR_PLACEMENTS.find(p => p.id === id)?.label ?? id;
-async function imageSize(file: File) {
+export async function imageSize(file: File) {
   const url = URL.createObjectURL(file);
   try { return await new Promise<{ width: number; height: number }>((resolve, reject) => { const img = new Image(); img.onload = () => img.naturalWidth && img.naturalHeight ? resolve({ width: img.naturalWidth, height: img.naturalHeight }) : reject(new Error("A imagem não pôde ser lida.")); img.onerror = () => reject(new Error("A imagem não pôde ser lida.")); img.src = url; }); }
   finally { URL.revokeObjectURL(url); }

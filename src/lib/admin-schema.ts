@@ -1,7 +1,8 @@
 import { databaseId } from "./identifiers";
 import { z } from "zod";
 import { sponsorSchema } from "./sponsors";
-export const adminSectionSchema = z.enum(["overview", "books", "categories", "authors", "narrators", "users", "reviews", "comments", "sponsors"]);
+import { HOME_BANNER_LIMIT, homeBannerSchema } from "./home-banners";
+export const adminSectionSchema = z.enum(["overview", "books", "categories", "authors", "narrators", "users", "reviews", "comments", "sponsors", "banners"]);
 export type AdminSection = z.infer<typeof adminSectionSchema>;
 export const adminListSchema = z.object({ section: adminSectionSchema, page: z.number().int().min(1).default(1), q: z.string().max(100).default("") });
 const id = databaseId;
@@ -17,6 +18,10 @@ export const adminActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("setBlocked"), id, enabled: z.boolean() }),
   sponsorSchema.extend({ action: z.literal("saveSponsor") }),
   z.object({ action: z.literal("deleteSponsor"), id }),
+  homeBannerSchema.extend({ action: z.literal("saveHomeBanner") }),
+  z.object({ action: z.literal("deleteHomeBanner"), id }),
+  z.object({ action: z.literal("setHomeBannerActive"), id, active: z.boolean() }),
+  z.object({ action: z.literal("reorderHomeBanners"), ids: z.array(id).min(1).max(HOME_BANNER_LIMIT) }),
   z.object({ action: z.literal("moderate"), id, hidden: z.boolean() }),
   z.object({ action: z.literal("moderateComment"), id, hidden: z.boolean() }),
   z.object({ action: z.literal("deleteComment"), id }),

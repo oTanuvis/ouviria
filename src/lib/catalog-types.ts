@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { HomeBanner } from "./home-banners";
 
 export type BookSummary = {
   id: string;
@@ -47,6 +48,8 @@ export type FeaturedBook = BookSummary & { synopsis: string; sampleUrl: string |
 export type CategoryInfo = { id: string; name: string; slug: string };
 
 export type HomeData = {
+  /** Banners on air, in the order set in the panel; empty means the default banner. */
+  banners: HomeBanner[];
   featured: FeaturedBook | null;
   newest: BookSummary[];
   popular: BookSummary[];

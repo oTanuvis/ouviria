@@ -16,6 +16,10 @@ export const Route = createFileRoute("/api/public/media/$")({
         if (media.bucket === "sponsors") {
           const linked = await supabasePublic.from("sponsor_banners").select("id").eq("active", true).eq("image_path", media.path).limit(1).maybeSingle();
           allowed = !linked.error && !!linked.data;
+        } else if (media.bucket === "home-banners") {
+          // A home banner image is public only while a banner on air uses that exact file.
+          const linked = await supabasePublic.from("home_banners").select("id").eq("active", true).eq("image_path", media.path).limit(1).maybeSingle();
+          allowed = !linked.error && !!linked.data;
         } else if (media.bucket === "avatars") {
           // A profile image is public only while its owner's profile shows that exact file
           // as photo or banner; every other file in the folder stays private.

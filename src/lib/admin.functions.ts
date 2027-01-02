@@ -5,6 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminListSchema, adminActionSchema } from "./admin-schema";
 import { verifyAdmin, checked, performAdminAction } from "./admin.server";
 import { browserStorageUrl } from "./narrative.server";
+import { HOME_BANNER_LIMIT } from "./home-banners";
 const statsSchema = z.object({ users: z.number(), books: z.number(), published_books: z.number(), listened_seconds: z.number(), top_books: z.array(z.object({ id: z.string(), title: z.string(), listeners: z.number(), listened_seconds: z.number() })) });
 export const getAdminData = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).inputValidator(d => adminListSchema.parse(d)).handler(async ({ data, context }) => {
   const db = context.supabase;
@@ -45,6 +46,13 @@ export const getAdminData = createServerFn({ method: "GET" }).middleware([requir
     const result = await query.range(from, from + 19); const banners = checked(result) ?? [];
     const signed = banners.length ? (await db.storage.from("sponsors").createSignedUrls(banners.map(b => b.image_path), 600)).data ?? [] : [];
     return { section: "sponsors" as const, rows: banners.map(b => { const url = signed.find(s => s.path === b.image_path)?.signedUrl; return { ...b, preview: url ? browserStorageUrl(url) : null }; }), total: result.count ?? 0 };
+  }
+  if (data.section === "banners") {
+    const banners = checked(await db.from("home_banners").select("*").order("position").order("id").limit(HOME_BANNER_LIMIT)) ?? [];
+    const paths = banners.flatMap(b => b.image_path ? [b.image_path] : []);
+    const signed = paths.length ? (await db.storage.from("home-banners").createSignedUrls(paths, 600)).data ?? [] : [];
+    const books = checked(await db.from("books").select("id,title,status").order("title").order("id").limit(500)) ?? [];
+    return { section: "banners" as const, rows: banners.map(b => { const url = b.image_path ? signed.find(s => s.path === b.image_path)?.signedUrl : null; return { ...b, preview: url ? browserStorageUrl(url) : null }; }), books };
   }
   let query = db.from(data.section).select("*", { count: "exact" }).order("name").order("id");
   if (q) query = query.ilike("name", `%${q}%`);

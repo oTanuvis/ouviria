@@ -574,6 +574,94 @@ export type Database = {
           },
         ]
       }
+      home_banners: {
+        Row: {
+          active: boolean
+          body: string
+          book_id: string | null
+          button_kind: string
+          button_label: string
+          button_url: string | null
+          cover_label: string
+          created_at: string
+          eyebrow: string
+          footnote: string
+          id: string
+          image_height: number | null
+          image_path: string | null
+          image_width: number | null
+          layout: string
+          position: number
+          show_sample: boolean
+          side_label: string
+          title: string
+          title_highlight: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          body?: string
+          book_id?: string | null
+          button_kind?: string
+          button_label?: string
+          button_url?: string | null
+          cover_label?: string
+          created_at?: string
+          eyebrow?: string
+          footnote?: string
+          id?: string
+          image_height?: number | null
+          image_path?: string | null
+          image_width?: number | null
+          layout?: string
+          position?: number
+          show_sample?: boolean
+          side_label?: string
+          title: string
+          title_highlight?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          body?: string
+          book_id?: string | null
+          button_kind?: string
+          button_label?: string
+          button_url?: string | null
+          cover_label?: string
+          created_at?: string
+          eyebrow?: string
+          footnote?: string
+          id?: string
+          image_height?: number | null
+          image_path?: string | null
+          image_width?: number | null
+          layout?: string
+          position?: number
+          show_sample?: boolean
+          side_label?: string
+          title?: string
+          title_highlight?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "home_banners_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "book_listing"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "home_banners_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       narrators: {
         Row: {
           created_at: string

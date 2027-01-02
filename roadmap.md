@@ -51,3 +51,9 @@
 - [x] Comentários (tela cheia no celular, aba flutuante no computador) no player e na página do livro.
 - [x] Moderação de comentários no painel.
 - [x] Testes no navegador (computador e celular).
+
+## Banner inicial personalizável
+- [x] Banners guardados com textos, botão, livro, estilo e imagem de fundo.
+- [x] Área "Banner inicial" no painel (criar, editar, ordenar, pausar, excluir).
+- [x] Carrossel na página inicial com banner padrão de reserva.
+- [x] Testes no navegador (computador e celular, dois temas).

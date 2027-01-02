@@ -273,6 +273,12 @@
   linear-gradient(to top,var(--background) 0%,color-mix(in oklab,var(--background) 82%,transparent) 28%,color-mix(in oklab,var(--background) 38%,transparent) 68%,color-mix(in oklab,var(--background) 50%,transparent) 100%),
   linear-gradient(to right,color-mix(in oklab,var(--background) 78%,transparent),transparent 72%); } }
 
+/* Home banner with its own image: the page colour covers the side where the text sits, in both themes. */
+.home-hero-veil { position:absolute; inset:0; pointer-events:none; background:
+  linear-gradient(to top,color-mix(in oklab,var(--background) 96%,transparent) 0%,color-mix(in oklab,var(--background) 86%,transparent) 50%,color-mix(in oklab,var(--background) 20%,transparent) 72%,transparent 100%); }
+@media (min-width:1024px) { .home-hero-veil { background:
+  linear-gradient(to right,color-mix(in oklab,var(--background) 94%,transparent) 0%,color-mix(in oklab,var(--background) 80%,transparent) 38%,transparent 78%); } }
+
 /* Keep brand visibility in sync even before the application hydrates. */
 .theme-light-logo { display:none; }
 :root[data-theme="light"] .theme-dark-logo { display:none; }

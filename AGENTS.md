@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Media access
-- The public media endpoint signs only exact cover/banner/sample references on published books and exact images of active sponsor banners; a profile image is signed only while its owner's profile references that exact file as photo or banner, so private storage never becomes a public proxy.
+- The public media endpoint signs only exact cover/banner/sample references on published books and exact images of active sponsor and home banners; a profile image is signed only while its owner's profile references that exact file as photo or banner, so private storage never becomes a public proxy.
 
 ## Administration
 - Keep admin UI under the authenticated route and admin actions in server functions; verify roles with the caller’s client before each operation so direct requests cannot bypass access checks.

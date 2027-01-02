@@ -78,6 +78,13 @@
       "when": 1798688083522,
       "tag": "0010_restrict_user_badges_read",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798898180258,
+      "tag": "0011_home_banners",
+      "breakpoints": true
     }
   ]
 }

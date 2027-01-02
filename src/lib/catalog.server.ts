@@ -6,8 +6,10 @@ import {
   type CatalogQuery,
   type CatalogResult,
   type CategoryInfo,
+  type FeaturedBook,
   type HomeData,
 } from "./catalog-types";
+import { HOME_BANNER_LIMIT, toHomeBanner } from "./home-banners";
 
 export const LIST_COLS =
   "id, slug, title, cover_url, duration_seconds, rating_avg, rating_count, author_name, narrator_name, category_name" as const;
@@ -73,13 +75,31 @@ export async function fetchHome(): Promise<HomeData> {
       .limit(10),
     fetchCategories(),
   ]);
+  const bannersRes = await supabasePublic
+    .from("home_banners")
+    .select("id, layout, eyebrow, title, title_highlight, body, footnote, side_label, cover_label, button_label, button_kind, button_url, book_id, show_sample, image_path, image_width, image_height")
+    .eq("active", true)
+    .order("position")
+    .order("id")
+    .limit(HOME_BANNER_LIMIT);
+  // A banner problem must not take the home page down: the default banner takes over.
+  if (bannersRes.error) console.error("[home] could not load banners");
+  const bannerRows = bannersRes.data ?? [];
+  const bookIds = [...new Set(bannerRows.flatMap((b) => (b.book_id ? [b.book_id] : [])))];
+  // Only published books may appear in a banner; a draft or removed book is treated as no book.
+  const linkedRes = bookIds.length ? await published().select(DETAIL_COLS).eq("status", "published").in("id", bookIds) : null;
+  if (linkedRes?.error) console.error("[home] could not load banner books");
   if (featuredRes.error || newestRes.error || popularRes.error) {
     console.error(featuredRes.error ?? newestRes.error ?? popularRes.error);
     throw new Error("Não foi possível carregar o catálogo");
   }
+  const toFeatured = (r: (typeof featuredRes.data)[number]): FeaturedBook => ({ ...toSummary(r), synopsis: r.synopsis ?? "", sampleUrl: r.sample_url });
   const f = featuredRes.data[0];
+  const featured = f ? toFeatured(f) : null;
+  const linked = new Map((linkedRes?.data ?? []).map((r) => [r.id, toFeatured(r)]));
   return {
-    featured: f ? { ...toSummary(f), synopsis: f.synopsis ?? "", sampleUrl: f.sample_url } : null,
+    banners: bannerRows.map((b) => toHomeBanner(b, (b.book_id ? linked.get(b.book_id) : null) ?? null, featured)),
+    featured,
     newest: newestRes.data.map(toSummary),
     popular: popularRes.data.map(toSummary),
     categories,
